@@ -23,6 +23,24 @@
   }
   header h1 { margin:0; font-size:22px; }
   header .user { font-size:14px; opacity:.9; }
+  .header-right { display:flex; align-items:center; gap:16px; }
+  
+  /* Analoge Uhr */
+  .analog-clock {
+    width:50px; height:50px; border:3px solid #fff; border-radius:50%;
+    position:relative; background:rgba(255,255,255,0.1); flex-shrink:0;
+  }
+  .clock-face { position:absolute; inset:0; }
+  .clock-tick { position:absolute; width:2px; height:4px; background:#fff; left:50%; margin-left:-1px; }
+  .tick-12 { top:2px; } 
+  .tick-3 { top:50%; right:2px; left:auto; margin-top:-2px; transform:rotate(90deg); } 
+  .tick-6 { bottom:2px; } 
+  .tick-9 { top:50%; left:2px; margin-top:-2px; transform:rotate(90deg); }
+  .hand { position:absolute; bottom:50%; left:50%; transform-origin:bottom center; background:#fff; border-radius:2px; transition: transform 0.1s; }
+  .hour-hand { width:4px; height:14px; margin-left:-2px; }
+  .min-hand { width:2px; height:20px; margin-left:-1px; }
+  .center-dot { position:absolute; top:50%; left:50%; width:6px; height:6px; background:#fff; border-radius:50%; transform:translate(-50%,-50%); }
+
   header button {
     background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.4);
     padding:6px 12px; border-radius:8px; cursor:pointer; font-size:14px;
@@ -33,12 +51,31 @@
     margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08);
   }
   .card h2 { margin:0 0 12px; font-size:20px; color:var(--accent); }
+  
+  /* Tagesplan Blätter-Funktion */
   .day-header {
-    display:flex; align-items:center; gap:10px; margin-bottom:8px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; 
+    margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px;
   }
-  .day-dot {
-    width:16px; height:16px; border-radius:50%; flex-shrink:0;
+  .day-nav-btn {
+    background:#fff; border:2px solid var(--line); color:var(--text);
+    padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:15px;
+    display:flex; align-items:center; gap:4px;
   }
+  .day-nav-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .day-nav-btn:disabled { opacity:0.4; cursor:not-allowed; border-color:var(--line); color:var(--text); }
+  .day-center { display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .day-title { font-size:18px; font-weight:bold; display:flex; align-items:center; gap:8px; }
+  .day-dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; }
+  .today-btn {
+    background:var(--accent-light); color:var(--accent); border:1px solid var(--accent);
+    font-size:12px; padding:2px 8px; border-radius:12px; cursor:pointer; margin-top:4px;
+  }
+  .future-hint {
+    background:#fff3e0; color:#e65100; font-size:14px; padding:8px; 
+    border-radius:6px; text-align:center; margin-bottom:12px; display:none;
+  }
+
   .item {
     display:flex; align-items:flex-start; gap:10px; padding:8px 0;
     border-bottom:1px solid var(--line);
@@ -73,28 +110,32 @@
     border:2px solid var(--accent);
   }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
-  #login {
+  
+  #login, #forgot, #recovery {
     max-width:400px; margin:60px auto; padding:20px;
     background:#fff; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.1);
   }
-  #login h1 { margin:0 0 16px; font-size:22px; color:var(--accent); }
-  #login input {
+  #login h1, #forgot h1, #recovery h1 { margin:0 0 16px; font-size:22px; color:var(--accent); }
+  #login input, #forgot input, #recovery input {
     width:100%; font-size:18px; padding:10px 12px; margin-bottom:10px;
     border:2px solid var(--line); border-radius:8px;
   }
-  #login .err { color:var(--danger); font-size:14px; margin-top:8px; }
+  .err { color:var(--danger); font-size:14px; margin-top:8px; }
+  .msg { color:var(--accent); font-size:14px; margin-top:8px; font-weight:bold; }
+  .link-btn {
+    background:none; border:none; color:var(--accent); cursor:pointer;
+    font-size:14px; text-decoration:underline; padding:0;
+  }
+  
   #i-btn {
     position:fixed; bottom:20px; right:20px; width:56px; height:56px;
     border-radius:50%; background:var(--accent); color:#fff; border:none;
     font-size:22px; font-weight:bold; cursor:pointer;
     box-shadow:0 2px 8px rgba(0,0,0,.2); user-select:none;
-    -webkit-user-select:none; touch-action:none;
+    -webkit-user-select:none; touch-action:none; display:none;
   }
   #i-btn.holding { background:var(--danger); }
-  #i-progress {
-    position:fixed; bottom:20px; right:20px; width:56px; height:56px;
-    border-radius:50%; pointer-events:none;
-  }
+  
   #private-modal {
     position:fixed; inset:0; background:rgba(0,0,0,.5);
     display:none; align-items:center; justify-content:center; padding:16px;
@@ -108,12 +149,21 @@
     width:100%; font-size:18px; padding:10px 12px; margin-bottom:10px;
     border:2px solid var(--line); border-radius:8px;
   }
+  
   .muted { font-size:14px; color:#777; }
   .empty { color:#999; font-style:italic; padding:8px 0; }
+  .report-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+  .report-filter select { font-size:16px; padding:8px; border-radius:8px; border:2px solid var(--line); }
+  .report-day { margin-bottom:16px; padding-bottom:12px; border-bottom:1px dashed var(--line); }
+  .report-day h3 { margin:0 0 8px; font-size:16px; color:var(--accent); }
+  .report-day ul { margin:0; padding-left:20px; }
+  
   @media (max-width:600px) {
     body { font-size:16px; }
     main { padding:12px; }
     .card { padding:12px; }
+    .day-header { flex-direction:column; gap:8px; }
+    .header-right { width:100%; justify-content:space-between; margin-top:8px; }
   }
 </style>
 </head>
@@ -125,7 +175,30 @@
   <input type="email" id="email" placeholder="E-Mail" autocomplete="username">
   <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password">
   <button class="btn" id="login-btn" style="width:100%">Anmelden</button>
+  <div style="margin-top:10px;text-align:center">
+    <button class="link-btn" id="forgot-btn">Passwort vergessen?</button>
+  </div>
   <div class="err" id="login-err"></div>
+</div>
+
+<!-- Passwort vergessen -->
+<div id="forgot" style="display:none">
+  <h1>Passwort vergessen</h1>
+  <p style="margin-top:0;font-size:15px">Gib deine E-Mail-Adresse ein. Du bekommst einen Link, um ein neues Passwort zu setzen.</p>
+  <input type="email" id="forgot-email" placeholder="E-Mail">
+  <button class="btn" id="forgot-send" style="width:100%">Link senden</button>
+  <div style="margin-top:10px;text-align:center">
+    <button class="link-btn" id="forgot-back">Zurück zur Anmeldung</button>
+  </div>
+  <div class="err" id="forgot-err"></div>
+</div>
+
+<!-- Neues Passwort setzen -->
+<div id="recovery" style="display:none">
+  <h1>Neues Passwort setzen</h1>
+  <input type="password" id="new-pw" placeholder="Neues Passwort">
+  <button class="btn" id="new-pw-save" style="width:100%">Speichern</button>
+  <div class="err" id="recovery-err"></div>
 </div>
 
 <!-- App -->
@@ -135,15 +208,43 @@
       <h1>Planung – Jannick</h1>
       <div class="user" id="user-info"></div>
     </div>
-    <button id="logout-btn">Abmelden</button>
+    <div class="header-right">
+      <!-- Analoge Uhr -->
+      <div class="analog-clock">
+        <div class="clock-face">
+          <div class="clock-tick tick-12"></div>
+          <div class="clock-tick tick-3"></div>
+          <div class="clock-tick tick-6"></div>
+          <div class="clock-tick tick-9"></div>
+          <div class="hand hour-hand" id="hour-hand"></div>
+          <div class="hand min-hand" id="min-hand"></div>
+          <div class="center-dot"></div>
+        </div>
+      </div>
+      <button id="logout-btn">Abmelden</button>
+    </div>
   </header>
+  
   <main>
     <div class="card" id="plan-card">
       <h2>Tagesplan</h2>
+      
+      <!-- Blätter-Funktion -->
       <div class="day-header">
-        <span class="day-dot" id="day-dot"></span>
-        <span id="day-name"></span>
+        <button class="day-nav-btn" id="prev-day">◀ <span id="prev-date"></span></button>
+        <div class="day-center">
+          <div class="day-title">
+            <span class="day-dot" id="day-dot"></span>
+            <span id="day-name"></span>
+          </div>
+          <button class="today-btn" id="today-btn" style="display:none">Zurück zu Heute</button>
+        </div>
+        <button class="day-nav-btn" id="next-day"><span id="next-date"></span> ▶</button>
       </div>
+      <div class="future-hint" id="future-hint">
+        Du schaust in die Zukunft. Du kannst hier schon Punkte für diesen Tag eintragen.
+      </div>
+
       <div id="plan-list"></div>
       <div class="add-row">
         <input type="text" id="plan-input" placeholder="Neuer Punkt …">
@@ -158,8 +259,9 @@
         <input type="text" id="shop-input" placeholder="Neuer Eintrag …">
         <button class="btn" id="shop-add">Hinzufügen</button>
       </div>
-      <div style="margin-top:12px">
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn secondary" id="shop-copy">Liste kopieren</button>
+        <button class="btn secondary" id="shop-sms">Per SMS senden</button>
       </div>
     </div>
 
@@ -172,6 +274,23 @@
       </div>
     </div>
 
+    <!-- Report (nur Betreuer) -->
+    <div class="card" id="report-card" style="display:none">
+      <h2>Report / Übersicht</h2>
+      <div class="report-filter">
+        <select id="report-range">
+          <option value="7">Letzte 7 Tage</option>
+          <option value="30">Letzter Monat (30 Tage)</option>
+          <option value="90">Letzte 3 Monate</option>
+          <option value="365">Letztes Jahr</option>
+        </select>
+        <button class="btn" id="report-load">Anzeigen</button>
+        <button class="btn secondary" id="report-copy">Als Text kopieren</button>
+        <button class="btn secondary" id="report-csv">Als CSV herunterladen</button>
+      </div>
+      <div id="report-content"><div class="empty">Zeitraum wählen und „Anzeigen" klicken.</div></div>
+    </div>
+
     <div class="card" id="private-card" style="display:none">
       <h2>Private Notizen (Betreuer)</h2>
       <div id="priv-list"></div>
@@ -182,24 +301,21 @@
     </div>
   </main>
 
-  <!-- i-Button mit Langdruck -->
   <button id="i-btn" title="8 Sekunden halten">i</button>
 
-  <!-- Modal für Passwortabfrage -->
   <div id="private-modal">
     <div class="box">
       <h2 style="margin-top:0;color:var(--accent)">Private Notizen</h2>
       <p class="muted">Passwort eingeben, um private Notizen zu laden.</p>
       <input type="password" id="private-pw" placeholder="Betreuer-Passwort">
       <button class="btn" id="private-unlock" style="width:100%">Entsperren</button>
-      <div class="err" id="private-err" style="color:var(--danger);font-size:14px;margin-top:8px"></div>
+      <div class="err" id="private-err"></div>
       <button class="btn secondary" id="private-close" style="width:100%;margin-top:8px">Schließen</button>
     </div>
   </div>
 </div>
 
 <script>
-// ====== Konfiguration ======
 const SUPABASE_URL = 'https://tpmjlrxmzjzcohudsegr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_DCTzSlqzCehAPzkzDfmleQ_LgDC76iL';
 const BETREUER_EMAIL = 'reekedgar@web.de';
@@ -207,9 +323,34 @@ const BETREUER_PASSWORT = '@BetreuerJR99$';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// ====== Zustand ======
 let session = null;
 let currentUser = null;
+let lastReportText = '';
+let currentReportData = { plan: [], shop: [], notes: [] }; // Für CSV
+let currentDate = new Date(); 
+const today = new Date();
+today.setHours(0,0,0,0);
+
+// ====== Uhr Logik ======
+function updateClock() {
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  
+  const hourDeg = (hours % 12) * 30 + (minutes / 60) * 30;
+  const minDeg = minutes * 6;
+  
+  document.getElementById('hour-hand').style.transform = `rotate(${hourDeg}deg)`;
+  document.getElementById('min-hand').style.transform = `rotate(${minDeg}deg)`;
+}
+setInterval(updateClock, 1000);
+
+// ====== Ansichten ======
+function show(id) {
+  ['login','forgot','recovery','app'].forEach(x => {
+    document.getElementById(x).style.display = (x === id ? '' : 'none');
+  });
+}
 
 // ====== Login ======
 document.getElementById('login-btn').addEventListener('click', async () => {
@@ -230,6 +371,43 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
   location.reload();
 });
 
+// ====== Passwort vergessen ======
+document.getElementById('forgot-btn').addEventListener('click', () => show('forgot'));
+document.getElementById('forgot-back').addEventListener('click', () => show('login'));
+document.getElementById('forgot-send').addEventListener('click', async () => {
+  const email = document.getElementById('forgot-email').value.trim();
+  const err = document.getElementById('forgot-err');
+  err.textContent = '';
+  if (!email) { err.textContent = 'Bitte E-Mail eingeben.'; return; }
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) { err.textContent = 'Fehler: ' + error.message; return; }
+  err.style.color = 'var(--accent)';
+  err.textContent = 'Wenn die E-Mail existiert, wurde ein Link verschickt. Bitte prüfe dein Postfach.';
+});
+
+// ====== Recovery ======
+sb.auth.onAuthStateChange(async (event, s) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    show('recovery');
+  } else if (event === 'SIGNED_IN' && s) {
+    session = s; currentUser = s.user;
+    if (document.getElementById('app').style.display === 'none') startApp();
+  }
+});
+
+document.getElementById('new-pw-save').addEventListener('click', async () => {
+  const pw = document.getElementById('new-pw').value;
+  const err = document.getElementById('recovery-err');
+  err.textContent = '';
+  if (pw.length < 6) { err.textContent = 'Mindestens 6 Zeichen.'; return; }
+  const { error } = await sb.auth.updateUser({ password: pw });
+  if (error) { err.textContent = 'Fehler: ' + error.message; return; }
+  err.style.color = 'var(--accent)';
+  err.textContent = 'Passwort gespeichert. Du kannst dich jetzt anmelden.';
+  setTimeout(() => { sb.auth.signOut(); show('login'); }, 1500);
+});
+
 // Session wiederherstellen
 (async () => {
   const { data } = await sb.auth.getSession();
@@ -241,34 +419,96 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
 })();
 
 function startApp() {
-  document.getElementById('login').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
+  show('app');
+  updateClock();
   const isBetreuer = currentUser.email === BETREUER_EMAIL;
   document.getElementById('user-info').textContent = currentUser.email + (isBetreuer ? ' (Betreuer)' : '');
-  const heute = new Date();
-  const dayNames = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-  const dayColors = ['#6a1b9a','#1565c0','#2e7d32','#ef6c00','#c62828','#00838f','#4e342e'];
-  document.getElementById('day-name').textContent = dayNames[heute.getDay()] + ', ' + heute.toLocaleDateString('de-DE');
-  document.getElementById('day-dot').style.background = dayColors[heute.getDay()];
+  
+  if (isBetreuer) {
+    document.getElementById('report-card').style.display = 'block';
+    document.getElementById('i-btn').style.display = 'block';
+  }
+  
+  updateDayHeader();
   loadPlan();
   loadShopping();
   loadPublicNotes();
 }
 
-// ====== Tagesplan ======
-function todayStr() {
-  const d = new Date();
+// ====== Blätter-Funktion & Tages-Header ======
+function dateToStr(d) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 
+function updateDayHeader() {
+  const dayNames = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const dayColors = ['#6a1b9a','#1565c0','#2e7d32','#ef6c00','#c62828','#00838f','#4e342e'];
+  const day = currentDate.getDay();
+  
+  document.getElementById('day-name').textContent = dayNames[day] + ', ' + currentDate.toLocaleDateString('de-DE');
+  document.getElementById('day-dot').style.background = dayColors[day];
+  
+  const prev = new Date(currentDate); prev.setDate(prev.getDate() - 1);
+  const next = new Date(currentDate); next.setDate(next.getDate() + 1);
+  
+  const diffPrev = Math.floor((today - prev) / (1000 * 60 * 60 * 24));
+  const diffNext = Math.floor((next - today) / (1000 * 60 * 60 * 24));
+  
+  const prevBtn = document.getElementById('prev-day');
+  const nextBtn = document.getElementById('next-day');
+  
+  if (diffPrev <= 30) {
+    prevBtn.disabled = false;
+    document.getElementById('prev-date').textContent = prev.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
+  } else {
+    prevBtn.disabled = true;
+    document.getElementById('prev-date').textContent = 'Max';
+  }
+  
+  if (diffNext <= 30) {
+    nextBtn.disabled = false;
+    document.getElementById('next-date').textContent = next.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
+  } else {
+    nextBtn.disabled = true;
+    document.getElementById('next-date').textContent = 'Max';
+  }
+  
+  const isToday = currentDate.getTime() === today.getTime();
+  document.getElementById('today-btn').style.display = isToday ? 'none' : 'inline-block';
+  document.getElementById('future-hint').style.display = (currentDate > today) ? 'block' : 'none';
+}
+
+document.getElementById('prev-day').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate() - 1);
+  updateDayHeader();
+  loadPlan();
+});
+
+document.getElementById('next-day').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate() + 1);
+  updateDayHeader();
+  loadPlan();
+});
+
+document.getElementById('today-btn').addEventListener('click', () => {
+  currentDate = new Date(today);
+  updateDayHeader();
+  loadPlan();
+});
+
+// ====== Tagesplan ======
 async function loadPlan() {
   const list = document.getElementById('plan-list');
   list.innerHTML = '<div class="empty">Lade …</div>';
+  const dStr = dateToStr(currentDate);
+  
   const { data, error } = await sb.from('daily_plan_items')
-    .select('*').eq('plan_date', todayStr()).order('created_at', { ascending: true });
+    .select('*').eq('plan_date', dStr).order('created_at', { ascending: true });
+    
   if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Punkte für heute.</div>'; return; }
+  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Punkte für diesen Tag.</div>'; return; }
   list.innerHTML = '';
+  
   data.forEach(item => {
     const div = document.createElement('div');
     div.className = 'item' + (item.done ? ' done' : '');
@@ -282,6 +522,7 @@ async function loadPlan() {
     `;
     list.appendChild(div);
   });
+  
   list.querySelectorAll('input[type=checkbox]').forEach(cb => {
     cb.addEventListener('change', async e => {
       await sb.from('daily_plan_items').update({ done: e.target.checked }).eq('id', e.target.dataset.id);
@@ -306,8 +547,10 @@ document.getElementById('plan-add').addEventListener('click', async () => {
   const inp = document.getElementById('plan-input');
   const text = inp.value.trim();
   if (!text) return;
+  const dStr = dateToStr(currentDate);
+  
   const { error } = await sb.from('daily_plan_items').insert({
-    user_id: currentUser.id, text, plan_date: todayStr()
+    user_id: currentUser.id, text, plan_date: dStr
   });
   if (error) { alert('Fehler: ' + error.message); return; }
   inp.value = '';
@@ -375,6 +618,23 @@ document.getElementById('shop-copy').addEventListener('click', async () => {
   }
 });
 
+// ====== SMS senden ======
+document.getElementById('shop-sms').addEventListener('click', async () => {
+  const { data } = await sb.from('shopping_items').select('*').eq('done', false).order('created_at', { ascending: true });
+  if (!data || !data.length) { alert('Liste ist leer.'); return; }
+  
+  const text = 'Einkaufsliste:\n' + data.map(i => '- ' + i.text).join('\n');
+  
+  try { await navigator.clipboard.writeText(text); } catch(e) {}
+  
+  // '?' am Anfang ist wichtig für Android, iOS ignoriert den Body
+  window.location.href = 'sms:?&body=' + encodeURIComponent(text);
+  
+  setTimeout(() => {
+    alert('SMS-App geöffnet. Der Text wurde in die Zwischenablage kopiert (falls er nicht automatisch eingefügt wurde, bitte lange auf das Textfeld drücken und "Einfügen" wählen).');
+  }, 500);
+});
+
 // ====== Öffentliche Notizen ======
 async function loadPublicNotes() {
   const list = document.getElementById('pub-list');
@@ -414,96 +674,14 @@ document.getElementById('pub-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') document.getElementById('pub-add').click();
 });
 
-// ====== i-Button: 8 Sekunden Langdruck ======
-const iBtn = document.getElementById('i-btn');
-let holdTimer = null;
-let holdStart = 0;
+// ====== Report ======
+document.getElementById('report-load').addEventListener('click', async () => {
+  const days = parseInt(document.getElementById('report-range').value, 10);
+  const since = new Date();
+  since.setDate(since.getDate() - days);
+  const sinceIso = since.toISOString();
+  const content = document.getElementById('report-content');
+  content.innerHTML = '<div class="empty">Lade …</div>';
 
-function startHold(e) {
-  e.preventDefault();
-  if (currentUser.email !== BETREUER_EMAIL) {
-    alert('Nur für den Betreuer.');
-    return;
-  }
-  holdStart = Date.now();
-  iBtn.classList.add('holding');
-  holdTimer = setTimeout(() => {
-    iBtn.classList.remove('holding');
-    openPrivateModal();
-  }, 8000);
-}
-function cancelHold() {
-  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-  iBtn.classList.remove('holding');
-}
-iBtn.addEventListener('pointerdown', startHold);
-iBtn.addEventListener('pointerup', cancelHold);
-iBtn.addEventListener('pointerleave', cancelHold);
-iBtn.addEventListener('pointercancel', cancelHold);
-
-function openPrivateModal() {
-  document.getElementById('private-modal').classList.add('show');
-  document.getElementById('private-pw').value = '';
-  document.getElementById('private-err').textContent = '';
-}
-document.getElementById('private-close').addEventListener('click', () => {
-  document.getElementById('private-modal').classList.remove('show');
-});
-
-document.getElementById('private-unlock').addEventListener('click', async () => {
-  const pw = document.getElementById('private-pw').value;
-  const err = document.getElementById('private-err');
-  err.textContent = '';
-  if (pw !== BETREUER_PASSWORT) { err.textContent = 'Falsches Passwort.'; return; }
-  document.getElementById('private-modal').classList.remove('show');
-  document.getElementById('private-card').style.display = 'block';
-  loadPrivateNotes();
-});
-
-async function loadPrivateNotes() {
-  const list = document.getElementById('priv-list');
-  list.innerHTML = '<div class="empty">Lade …</div>';
-  const { data, error } = await sb.from('private_notes').select('*').order('created_at', { ascending: false });
-  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine privaten Notizen.</div>'; return; }
-  list.innerHTML = '';
-  data.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'item';
-    div.innerHTML = `
-      <div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div>
-      <button class="del" data-id="${item.id}" title="Löschen">×</button>
-    `;
-    list.appendChild(div);
-  });
-  list.querySelectorAll('.del').forEach(btn => {
-    btn.addEventListener('click', async e => {
-      if (!confirm('Private Notiz löschen?')) return;
-      await sb.from('private_notes').delete().eq('id', e.target.dataset.id);
-      loadPrivateNotes();
-    });
-  });
-}
-
-document.getElementById('priv-add').addEventListener('click', async () => {
-  const inp = document.getElementById('priv-input');
-  const text = inp.value.trim();
-  if (!text) return;
-  const { error } = await sb.from('private_notes').insert({ user_id: currentUser.id, text });
-  if (error) { alert('Fehler: ' + error.message); return; }
-  inp.value = '';
-  loadPrivateNotes();
-});
-document.getElementById('priv-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('priv-add').click();
-});
-
-// ====== Hilfsfunktion ======
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-</script>
-</body>
-</html>
+  const [plan, shop, notes] = await Promise.all([
+    sb.from('daily_plan_items').select('*').gte('created_at', sinceIso).order('plan_date', { ascending: true }),
