@@ -678,4 +678,213 @@ document.getElementById('report-load').addEventListener('click', async () => {
   const days = parseInt(document.getElementById('report-range').value, 10);
   const since = new Date();
   since.setDate(since.getDate() - days);
-  const sinceIso
+  const sinceIso = since.toISOString();
+  const content = document.getElementById('report-content');
+  content.innerHTML = '<div class="empty">Lade …</div>';
+
+  const [plan, shop, notes] = await Promise.all([
+    sb.from('daily_plan_items').select('*').gte('created_at', sinceIso).order('plan_date', { ascending: true }),
+    sb.from('shopping_items').select('*').gte('created_at', sinceIso).order('created_at', { ascending: true }),
+    sb.from('public_notes').select('*').gte('created_at', sinceIso).order('created_at', { ascending: true })
+  ]);
+
+  if (plan.error || shop.error || notes.error) {
+    content.innerHTML = '<div class="empty">Fehler beim Laden.</div>';
+    return;
+  }
+
+  currentReportData.plan = plan.data || [];
+  currentReportData.shop = shop.data || [];
+  currentReportData.notes = notes.data || [];
+
+  const byDay = {};
+  currentReportData.plan.forEach(p => {
+    const d = p.plan_date || p.created_at.slice(0,10);
+    if (!byDay[d]) byDay[d] = [];
+    byDay[d].push(p);
+  });
+
+  let html = '';
+  let text = 'REPORT (letzte ' + days + ' Tage)\n\n';
+
+  if (!Object.keys(byDay).length && !currentReportData.shop.length && !currentReportData.notes.length) {
+    content.innerHTML = '<div class="empty">Keine Einträge im Zeitraum.</div>';
+    return;
+  }
+
+  html += '<h3 style="color:var(--accent)">Tagesplan</h3>';
+  text += '--- TAGESPLAN ---\n';
+  if (!Object.keys(byDay).length) { html += '<div class="empty">Keine Einträge.</div>'; text += '(leer)\n'; }
+  Object.keys(byDay).sort().forEach(d => {
+    html += '<div class="report-day"><h3>' + new Date(d + 'T00:00:00').toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' }) + '</h3><ul>';
+    text += '\n[' + d + ']\n';
+    byDay[d].forEach(p => {
+      const mark = p.done ? '✓' : '✗';
+      html += '<li>' + mark + ' ' + escapeHtml(p.text) + (p.comment ? ' – <i>' + escapeHtml(p.comment) + '</i>' : '') + '</li>';
+      text += mark + ' ' + p.text + (p.comment ? ' – ' + p.comment : '') + '\n';
+    });
+    html += '</ul></div>';
+  });
+
+  html += '<h3 style="color:var(--accent)">Einkaufsliste</h3><ul>';
+  text += '\n--- EINKAUF ---\n';
+  if (!currentReportData.shop.length) { html += '<li class="empty">Keine Einträge.</li>'; text += '(leer)\n'; }
+  currentReportData.shop.forEach(s => {
+    const mark = s.done ? '✓' : '✗';
+    html += '<li>' + mark + ' ' + escapeHtml(s.text) + '</li>';
+    text += mark + ' ' + s.text + '\n';
+  });
+  html += '</ul>';
+
+  html += '<h3 style="color:var(--accent)">Öffentliche Notizen</h3><ul>';
+  text += '\n--- NOTIZEN ---\n';
+  if (!currentReportData.notes.length) { html += '<li class="empty">Keine Einträge.</li>'; text += '(leer)\n'; }
+  currentReportData.notes.forEach(n => {
+    html += '<li>' + new Date(n.created_at).toLocaleString('de-DE') + ': ' + escapeHtml(n.text) + '</li>';
+    text += new Date(n.created_at).toLocaleString('de-DE') + ': ' + n.text + '\n';
+  });
+  html += '</ul>';
+
+  content.innerHTML = html;
+  lastReportText = text;
+});
+
+document.getElementById('report-copy').addEventListener('click', async () => {
+  if (!lastReportText) { alert('Bitte zuerst einen Report anzeigen.'); return; }
+  try {
+    await navigator.clipboard.writeText(lastReportText);
+    alert('Report als Text kopiert.');
+  } catch (e) {
+    alert('Kopieren fehlgeschlagen: ' + e.message);
+  }
+});
+
+// ====== CSV-Export ======
+document.getElementById('report-csv').addEventListener('click', () => {
+  if (!currentReportData.plan.length && !currentReportData.shop.length && !currentReportData.notes.length) {
+    alert('Bitte zuerst einen Report anzeigen.');
+    return;
+  }
+
+  let csvContent = "Typ;Datum;Text;Status;Kommentar\n";
+
+  currentReportData.plan.forEach(p => {
+    const status = p.done ? 'Erledigt' : 'Offen';
+    const text = `"${(p.text||'').replace(/"/g, '""')}"`;
+    const comment = `"${(p.comment||'').replace(/"/g, '""')}"`;
+    csvContent += `Tagesplan;${p.plan_date};${text};${status};${comment}\n`;
+  });
+
+  currentReportData.shop.forEach(s => {
+    const status = s.done ? 'Gekauft' : 'Offen';
+    const text = `"${(s.text||'').replace(/"/g, '""')}"`;
+    csvContent += `Einkauf;${s.created_at.slice(0,10)};${text};${status};\n`;
+  });
+
+  currentReportData.notes.forEach(n => {
+    const text = `"${(n.text||'').replace(/"/g, '""')}"`;
+    csvContent += `Notiz;${n.created_at.slice(0,10)};${text};;\n`;
+  });
+
+  const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  link.setAttribute("download", `Report_${new Date().toISOString().slice(0,10)}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+});
+
+// ====== i-Button: 8 Sekunden Langdruck (nur Betreuer) ======
+const iBtn = document.getElementById('i-btn');
+let holdTimer = null;
+
+function startHold(e) {
+  e.preventDefault();
+  if (!currentUser || currentUser.email !== BETREUER_EMAIL) {
+    alert('Nur für den Betreuer.');
+    return;
+  }
+  iBtn.classList.add('holding');
+  holdTimer = setTimeout(() => {
+    iBtn.classList.remove('holding');
+    openPrivateModal();
+  }, 8000);
+}
+function cancelHold() {
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  iBtn.classList.remove('holding');
+}
+iBtn.addEventListener('pointerdown', startHold);
+iBtn.addEventListener('pointerup', cancelHold);
+iBtn.addEventListener('pointerleave', cancelHold);
+iBtn.addEventListener('pointercancel', cancelHold);
+
+function openPrivateModal() {
+  document.getElementById('private-modal').classList.add('show');
+  document.getElementById('private-pw').value = '';
+  document.getElementById('private-err').textContent = '';
+}
+document.getElementById('private-close').addEventListener('click', () => {
+  document.getElementById('private-modal').classList.remove('show');
+});
+
+document.getElementById('private-unlock').addEventListener('click', async () => {
+  const pw = document.getElementById('private-pw').value;
+  const err = document.getElementById('private-err');
+  err.textContent = '';
+  if (pw !== BETREUER_PASSWORT) { err.textContent = 'Falsches Passwort.'; return; }
+  document.getElementById('private-modal').classList.remove('show');
+  document.getElementById('private-card').style.display = 'block';
+  loadPrivateNotes();
+});
+
+async function loadPrivateNotes() {
+  const list = document.getElementById('priv-list');
+  list.innerHTML = '<div class="empty">Lade …</div>';
+  const { data, error } = await sb.from('private_notes').select('*').order('created_at', { ascending: false });
+  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
+  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine privaten Notizen.</div>'; return; }
+  list.innerHTML = '';
+  data.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div>
+      <button class="del" data-id="${item.id}" title="Löschen">×</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.del').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      if (!confirm('Private Notiz löschen?')) return;
+      await sb.from('private_notes').delete().eq('id', e.target.dataset.id);
+      loadPrivateNotes();
+    });
+  });
+}
+
+document.getElementById('priv-add').addEventListener('click', async () => {
+  const inp = document.getElementById('priv-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const { error } = await sb.from('private_notes').insert({ user_id: currentUser.id, text });
+  if (error) { alert('Fehler: ' + error.message); return; }
+  inp.value = '';
+  loadPrivateNotes();
+});
+document.getElementById('priv-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('priv-add').click();
+});
+
+// ====== Hilfsfunktion ======
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+</script>
+</body>
+</html>
