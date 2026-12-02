@@ -3,330 +3,507 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planung &amp; Einkauf</title>
+<title>Planung – Jannick</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root { --g:#1b6b4a; --gl:#e6f4ec; --o:#e65100; --bg:#f5f7f6; --t:#1d2b25; --line:#dfe6e2; }
+  :root {
+    --bg:#f4f7f6; --card:#fff; --text:#1d2b25; --line:#dfe6e2;
+    --accent:#1b6b4a; --accent-light:#e6f4ec;
+    --danger:#e65100;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:Arial,Helvetica,sans-serif; font-size:19px; line-height:1.45; background:var(--bg); color:var(--t); }
-  header { background:var(--g); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:26px; }
-  header p { margin:2px 0 0; opacity:.9; font-size:16px; }
-  header button { font-size:16px; padding:8px 14px; border:2px solid #fff; border-radius:8px; background:transparent; color:#fff; font-weight:bold; cursor:pointer; }
-  main { max-width:860px; margin:0 auto; padding:16px; }
-  nav { display:flex; gap:6px; padding:10px; background:#dfe9e4; position:sticky; top:0; z-index:5; flex-wrap:wrap; }
-  nav button { flex:1; min-width:110px; font-size:18px; padding:12px 8px; border:0; border-radius:10px; background:#fff; color:var(--g); font-weight:bold; cursor:pointer; }
-  nav button.on { background:var(--g); color:#fff; }
-  h2 { font-size:23px; margin:10px 0 12px; color:var(--g); }
-  h3 { font-size:20px; margin:20px 0 8px; color:var(--g); }
-  .card { background:#fff; border-radius:14px; padding:6px 16px; margin-bottom:14px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
-  .item { display:flex; align-items:flex-start; gap:14px; padding:12px 0; border-bottom:1px solid #eef1ef; }
-  .item:last-child { border-bottom:0; }
-  .item input[type=checkbox] { width:28px; height:28px; flex-shrink:0; margin-top:2px; accent-color:var(--g); }
-  .item .body { flex:1; min-width:0; }
-  .item.done .txt { text-decoration:line-through; opacity:.5; }
-  .item .cmt { width:100%; margin-top:6px; font-size:16px; padding:6px 10px; border:1px solid #cfdcd5; border-radius:8px; font-family:inherit; background:#fafcfb; }
-  .note { background:var(--gl); border-left:6px solid var(--g); padding:12px 16px; border-radius:10px; margin:12px 0; }
-  .warn { background:#fff3e0; border-left-color:var(--o); }
-  .btn { font-size:18px; padding:12px 18px; border:0; border-radius:12px; background:var(--g); color:#fff; font-weight:bold; cursor:pointer; margin:6px 6px 6px 0; }
-  .btn.sec { background:#fff; color:var(--g); border:2px solid var(--g); }
-  .btn.red { background:#fff; color:#b71c1c; border:2px solid #b71c1c; }
-  .add { display:flex; gap:8px; margin:10px 0; }
-  .add input, .add select, textarea, .prow input, .prow select { font-size:18px; padding:10px; border:2px solid #b7c9c0; border-radius:10px; font-family:inherit; }
-  .add input { flex:1; }
-  textarea { width:100%; }
-  .small { font-size:15px; opacity:.75; }
-  .prow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:10px 0; border-bottom:1px solid #eef1ef; }
-  .prow input { flex:1; min-width:90px; }
-  .prow select { flex:0 0 auto; }
-  .prow .res { font-size:15px; color:var(--g); font-weight:bold; width:100%; }
-  .prow .hint { font-size:14px; color:var(--o); width:100%; }
-  .moods button { font-size:18px; padding:12px 18px; border:2px solid #cfdcd5; border-radius:12px; background:#fff; cursor:pointer; margin:4px 6px 4px 0; font-weight:bold; }
-  .moods button.on { border-color:var(--g); background:var(--gl); }
-  .loginbox { max-width:420px; margin:60px auto; background:#fff; border-radius:16px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,.1); }
-  .loginbox h2 { margin-top:0; }
-  .loginbox input { width:100%; font-size:18px; padding:12px; border:2px solid #b7c9c0; border-radius:10px; margin:8px 0; }
-  .err { color:#b71c1c; font-weight:bold; min-height:22px; }
-  .ok { color:var(--g); font-weight:bold; }
-  .hidden { display:none !important; }
+  body {
+    margin:0; font-family:Arial,Helvetica,sans-serif; font-size:18px;
+    line-height:1.5; color:var(--text); background:var(--bg);
+  }
+  header {
+    background:var(--accent); color:#fff; padding:16px 20px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:8px;
+  }
+  header h1 { margin:0; font-size:22px; }
+  header .user { font-size:14px; opacity:.9; }
+  header button {
+    background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.4);
+    padding:6px 12px; border-radius:8px; cursor:pointer; font-size:14px;
+  }
+  main { max-width:900px; margin:0 auto; padding:16px; }
+  .card {
+    background:var(--card); border-radius:12px; padding:16px;
+    margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08);
+  }
+  .card h2 { margin:0 0 12px; font-size:20px; color:var(--accent); }
+  .day-header {
+    display:flex; align-items:center; gap:10px; margin-bottom:8px;
+  }
+  .day-dot {
+    width:16px; height:16px; border-radius:50%; flex-shrink:0;
+  }
+  .item {
+    display:flex; align-items:flex-start; gap:10px; padding:8px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .item:last-child { border-bottom:none; }
+  .item input[type=checkbox] {
+    width:24px; height:24px; margin-top:2px; flex-shrink:0; cursor:pointer;
+  }
+  .item .text { flex:1; }
+  .item.done .text { text-decoration:line-through; opacity:.6; }
+  .item .comment {
+    width:100%; margin-top:4px; font-size:16px; padding:6px 8px;
+    border:1px solid var(--line); border-radius:6px;
+  }
+  .item .del {
+    background:none; border:none; color:var(--danger); cursor:pointer;
+    font-size:18px; padding:0 4px;
+  }
+  .add-row {
+    display:flex; gap:8px; margin-top:12px;
+  }
+  .add-row input {
+    flex:1; font-size:18px; padding:8px 12px;
+    border:2px solid var(--line); border-radius:8px;
+  }
+  .btn {
+    font-size:16px; padding:8px 14px; border:none; border-radius:8px;
+    background:var(--accent); color:#fff; cursor:pointer; font-weight:bold;
+  }
+  .btn.secondary {
+    background:var(--accent-light); color:var(--accent);
+    border:2px solid var(--accent);
+  }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  #login {
+    max-width:400px; margin:60px auto; padding:20px;
+    background:#fff; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.1);
+  }
+  #login h1 { margin:0 0 16px; font-size:22px; color:var(--accent); }
+  #login input {
+    width:100%; font-size:18px; padding:10px 12px; margin-bottom:10px;
+    border:2px solid var(--line); border-radius:8px;
+  }
+  #login .err { color:var(--danger); font-size:14px; margin-top:8px; }
+  #i-btn {
+    position:fixed; bottom:20px; right:20px; width:56px; height:56px;
+    border-radius:50%; background:var(--accent); color:#fff; border:none;
+    font-size:22px; font-weight:bold; cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.2); user-select:none;
+    -webkit-user-select:none; touch-action:none;
+  }
+  #i-btn.holding { background:var(--danger); }
+  #i-progress {
+    position:fixed; bottom:20px; right:20px; width:56px; height:56px;
+    border-radius:50%; pointer-events:none;
+  }
+  #private-modal {
+    position:fixed; inset:0; background:rgba(0,0,0,.5);
+    display:none; align-items:center; justify-content:center; padding:16px;
+  }
+  #private-modal.show { display:flex; }
+  #private-modal .box {
+    background:#fff; border-radius:12px; padding:20px; max-width:500px;
+    width:100%; max-height:80vh; overflow:auto;
+  }
+  #private-modal input {
+    width:100%; font-size:18px; padding:10px 12px; margin-bottom:10px;
+    border:2px solid var(--line); border-radius:8px;
+  }
+  .muted { font-size:14px; color:#777; }
+  .empty { color:#999; font-style:italic; padding:8px 0; }
+  @media (max-width:600px) {
+    body { font-size:16px; }
+    main { padding:12px; }
+    .card { padding:12px; }
+  }
 </style>
 </head>
 <body>
 
-<div id="login-view">
-  <div class="loginbox">
-    <h2>Planung &amp; Einkauf</h2>
-    <p class="small">Bitte anmelden.</p>
-    <div id="login-form">
-      <input id="li-email" type="email" placeholder="E-Mail" autocomplete="email">
-      <input id="li-pass" type="password" placeholder="Passwort" autocomplete="current-password">
-      <div class="err" id="li-err"></div>
-      <button class="btn" id="li-go">Anmelden</button>
-      <button class="btn sec" id="li-show-reg">Neu registrieren</button>
+<!-- Login -->
+<div id="login">
+  <h1>Anmeldung</h1>
+  <input type="email" id="email" placeholder="E-Mail" autocomplete="username">
+  <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password">
+  <button class="btn" id="login-btn" style="width:100%">Anmelden</button>
+  <div class="err" id="login-err"></div>
+</div>
+
+<!-- App -->
+<div id="app" style="display:none">
+  <header>
+    <div>
+      <h1>Planung – Jannick</h1>
+      <div class="user" id="user-info"></div>
     </div>
-    <div id="reg-form" class="hidden">
-      <p class="small">Registrierung als Betreuer. Projektname und Anschrift werden für den eigenen Bereich benötigt.</p>
-      <input id="rg-name" type="text" placeholder="Ihr Name">
-      <input id="rg-email" type="email" placeholder="E-Mail">
-      <input id="rg-pass" type="password" placeholder="Passwort (min. 6 Zeichen)" autocomplete="new-password">
-      <input id="rg-projekt" type="text" placeholder="Projektname (z. B. Jannick – selbstständiges Wohnen)">
-      <input id="rg-anschrift" type="text" placeholder="Anschrift">
-      <div class="err" id="rg-err"></div>
-      <button class="btn" id="rg-go">Registrieren</button>
-      <button class="btn sec" id="rg-back">Zurück zur Anmeldung</button>
+    <button id="logout-btn">Abmelden</button>
+  </header>
+  <main>
+    <div class="card" id="plan-card">
+      <h2>Tagesplan</h2>
+      <div class="day-header">
+        <span class="day-dot" id="day-dot"></span>
+        <span id="day-name"></span>
+      </div>
+      <div id="plan-list"></div>
+      <div class="add-row">
+        <input type="text" id="plan-input" placeholder="Neuer Punkt …">
+        <button class="btn" id="plan-add">Hinzufügen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Einkaufsliste</h2>
+      <div id="shop-list"></div>
+      <div class="add-row">
+        <input type="text" id="shop-input" placeholder="Neuer Eintrag …">
+        <button class="btn" id="shop-add">Hinzufügen</button>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn secondary" id="shop-copy">Liste kopieren</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Öffentliche Notizen</h2>
+      <div id="pub-list"></div>
+      <div class="add-row">
+        <input type="text" id="pub-input" placeholder="Neue Notiz …">
+        <button class="btn" id="pub-add">Hinzufügen</button>
+      </div>
+    </div>
+
+    <div class="card" id="private-card" style="display:none">
+      <h2>Private Notizen (Betreuer)</h2>
+      <div id="priv-list"></div>
+      <div class="add-row">
+        <input type="text" id="priv-input" placeholder="Neue private Notiz …">
+        <button class="btn" id="priv-add">Hinzufügen</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- i-Button mit Langdruck -->
+  <button id="i-btn" title="8 Sekunden halten">i</button>
+
+  <!-- Modal für Passwortabfrage -->
+  <div id="private-modal">
+    <div class="box">
+      <h2 style="margin-top:0;color:var(--accent)">Private Notizen</h2>
+      <p class="muted">Passwort eingeben, um private Notizen zu laden.</p>
+      <input type="password" id="private-pw" placeholder="Betreuer-Passwort">
+      <button class="btn" id="private-unlock" style="width:100%">Entsperren</button>
+      <div class="err" id="private-err" style="color:var(--danger);font-size:14px;margin-top:8px"></div>
+      <button class="btn secondary" id="private-close" style="width:100%;margin-top:8px">Schließen</button>
     </div>
   </div>
 </div>
 
-<div id="app-view" class="hidden">
-  <header>
-    <div>
-      <h1>Planung &amp; Einkauf</h1>
-      <p id="sub">Meine Übersicht</p>
-    </div>
-    <button id="logout">Abmelden</button>
-  </header>
-  <nav id="tabs"></nav>
-  <main id="app"></main>
-</div>
-
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
+<script>
+// ====== Konfiguration ======
 const SUPABASE_URL = 'https://tpmjlrxmzjzcohudsegr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_DCTzSlqzCehAPzkzDfmleQ_LgDC76iL';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const BETREUER_EMAIL = 'reekedgar@web.de';
+const BETREUER_PASSWORT = '@BetreuerJR99$';
 
-const app = document.getElementById('app');
-const tabsEl = document.getElementById('tabs');
-let profile = null;
-let tab = 'heute';
-let S = { items: [], prices: [], heute: [], mood: null };
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
-function p2(n){ return (n<10?'0':'')+n; }
-function dkey(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
-function msg(id, text, ok){ const e = document.getElementById(id); if (e){ e.textContent = text; e.className = ok ? 'ok' : 'err'; } }
-async function log(aktion, alt, neu){
-  try { await supabase.from('audit_log').insert({ tenant_id: profile.tenant_id, user_id: profile.id, aktion, alt: alt||null, neu: neu||null }); } catch(e){}
-}
+// ====== Zustand ======
+let session = null;
+let currentUser = null;
 
-/* ---------- Login / Registrierung ---------- */
-document.getElementById('li-show-reg').onclick = () => {
-  document.getElementById('login-form').classList.add('hidden');
-  document.getElementById('reg-form').classList.remove('hidden');
-};
-document.getElementById('rg-back').onclick = () => {
-  document.getElementById('reg-form').classList.add('hidden');
-  document.getElementById('login-form').classList.remove('hidden');
-};
-document.getElementById('li-go').onclick = async () => {
-  msg('li-err','');
-  const email = document.getElementById('li-email').value.trim();
-  const pass = document.getElementById('li-pass').value;
-  if (!email || !pass){ msg('li-err','Bitte E-Mail und Passwort eingeben.'); return; }
-  const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
-  if (error){ msg('li-err', error.message); return; }
-  await start();
-};
-document.getElementById('rg-go').onclick = async () => {
-  msg('rg-err','');
-  const name = document.getElementById('rg-name').value.trim();
-  const email = document.getElementById('rg-email').value.trim();
-  const pass = document.getElementById('rg-pass').value;
-  const projektname = document.getElementById('rg-projekt').value.trim();
-  const anschrift = document.getElementById('rg-anschrift').value.trim();
-  if (!name || !email || !pass || !projektname || !anschrift){ msg('rg-err','Bitte alle Felder ausfüllen.'); return; }
-  if (pass.length < 6){ msg('rg-err','Passwort mindestens 6 Zeichen.'); return; }
-  const { error } = await supabase.auth.signUp({
-    email, password: pass,
-    options: { data: { name, projektname, anschrift, rolle: 'betreuer' } }
-  });
-  if (error){ msg('rg-err', error.message); return; }
-  msg('rg-err','Registriert. Bitte jetzt anmelden.', true);
-  document.getElementById('rg-form').classList.add('hidden');
-  document.getElementById('login-form').classList.remove('hidden');
-  document.getElementById('li-email').value = email;
-};
-document.getElementById('logout').onclick = async () => { await supabase.auth.signOut(); location.reload(); };
+// ====== Login ======
+document.getElementById('login-btn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const pw = document.getElementById('pw').value;
+  const err = document.getElementById('login-err');
+  err.textContent = '';
+  if (!email || !pw) { err.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+  if (error) { err.textContent = 'Login fehlgeschlagen: ' + error.message; return; }
+  session = data.session;
+  currentUser = data.user;
+  startApp();
+});
 
-/* ---------- Start ---------- */
-async function start(){
-  const { data: sess } = await supabase.auth.getSession();
-  if (!sess.session){ return; }
-  const { data: prof, error } = await supabase.from('profiles').select('*').eq('id', sess.session.user.id).single();
-  if (error || !prof){ alert('Profil nicht gefunden. Bitte erneut registrieren oder Betreuer fragen.'); return; }
-  profile = prof;
-  document.getElementById('login-view').classList.add('hidden');
-  document.getElementById('app-view').classList.remove('hidden');
-  document.getElementById('sub').textContent = (profile.rolle === 'betreuer' ? 'Betreueransicht' : 'Meine Übersicht');
-  await loadData();
-  renderTabs();
-  render();
-}
-async function loadData(){
-  const [items, prices, heute] = await Promise.all([
-    supabase.from('shopping_items').select('*').eq('tenant_id', profile.tenant_id).order('created_at'),
-    supabase.from('price_entries').select('*').eq('tenant_id', profile.tenant_id).order('created_at', { ascending:false }).limit(100),
-    supabase.from('appointments').select('*').eq('tenant_id', profile.tenant_id).eq('datum', dkey(new Date()))
-  ]);
-  S.items = items.data || [];
-  S.prices = prices.data || [];
-  S.heute = heute.data || [];
-}
-function renderTabs(){
-  tabsEl.innerHTML = '';
-  [['heute','Heute'], ['einkauf','Einkauf'], ['preise','Preise'], ['abschluss','Tagesabschluss']].forEach(([id, label]) => {
-    const b = el('button', tab===id ? 'on' : '', label);
-    b.onclick = () => { tab = id; renderTabs(); render(); };
-    tabsEl.appendChild(b);
-  });
-}
-function render(){
-  app.innerHTML = '';
-  ({ heute: tabHeute, einkauf: tabEinkauf, preise: tabPreise, abschluss: tabAbschluss })[tab]();
-}
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  location.reload();
+});
 
-/* ---------- Tab: Heute ---------- */
-function tabHeute(){
-  const days = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-  app.appendChild(el('h2', null, 'Heute: ' + days[new Date().getDay()]));
-  const card = el('div','card');
-  if (!S.heute.length){
-    card.appendChild(el('p', null, 'Keine Termine für heute eingetragen.'));
-  } else {
-    S.heute.forEach(t => {
-      const row = el('div','item');
-      row.appendChild(el('span', null, (t.uhrzeit || '') + '  ' + (t.thema || t.bereich || 'Termin')));
-      card.appendChild(row);
-    });
-  }
-  app.appendChild(card);
-  app.appendChild(el('div','note', 'Bei Fragen: Nachricht an Betreuer.'));
-}
-
-/* ---------- Tab: Einkauf ---------- */
-function tabEinkauf(){
-  app.appendChild(el('h2', null, 'Einkauf'));
-  app.appendChild(el('p', null, 'Haken = erledigt. Neue Artikel unten eintragen.'));
-  const add = el('div','add');
-  const inp = el('input'); inp.placeholder = 'Neuer Artikel …';
-  const sel = el('select');
-  [['sofort','sofort'],['diese_woche','diese Woche'],['hat_zeit','hat Zeit']].forEach(([v,l]) => { const o = el('option', null, l); o.value = v; sel.appendChild(o); });
-  sel.value = 'diese_woche';
-  const btn = el('button','btn','Hinzufügen');
-  btn.onclick = async () => {
-    const artikel = inp.value.trim(); if (!artikel) return;
-    const { error } = await supabase.from('shopping_items').insert({ tenant_id: profile.tenant_id, artikel, dringlichkeit: sel.value });
-    if (error){ alert(error.message); return; }
-    await log('einkauf_neu', null, { artikel }); inp.value = ''; await loadData(); render();
-  };
-  add.appendChild(inp); add.appendChild(sel); add.appendChild(btn); app.appendChild(add);
-
-  const card = el('div','card');
-  if (!S.items.length){ card.appendChild(el('p', null, 'Noch keine Artikel.')); }
-  S.items.forEach(it => {
-    const row = el('label','item' + (it.erledigt ? ' done' : ''));
-    const cb = el('input'); cb.type = 'checkbox'; cb.checked = it.erledigt;
-    cb.onchange = async () => {
-      await supabase.from('shopping_items').update({ erledigt: cb.checked }).eq('id', it.id).eq('tenant_id', profile.tenant_id);
-      await log(cb.checked ? 'einkauf_erledigt' : 'einkauf_offen', null, { artikel: it.artikel });
-      await loadData(); render();
-    };
-    const body = el('div','body');
-    const txt = el('span','txt', it.artikel + '  (' + ({sofort:'sofort',diese_woche:'diese Woche',hat_zeit:'hat Zeit'}[it.dringlichkeit] || '') + ')');
-    body.appendChild(txt); row.appendChild(cb); row.appendChild(body);
-    card.appendChild(row);
-  });
-  app.appendChild(card);
-}
-
-/* ---------- Tab: Preise (Grundpreis nach Einkauf) ---------- */
-function tabPreise(){
-  app.appendChild(el('h2', null, 'Preise nach dem Einkauf'));
-  app.appendChild(el('p', null, 'Preis, Packungsgröße und Grundpreis vom Regalschild eintragen. Der berechnete Grundpreis erscheint daneben.'));
-  app.appendChild(el('div','note','Grundpreis ist freiwillig. Er hilft, Preise zu vergleichen.'));
-
-  const card = el('div','card');
-  const row = el('div','prow');
-  const iArtikel = el('input'); iArtikel.placeholder = 'Artikel';
-  const iPreis = el('input'); iPreis.type = 'number'; iPreis.step = '0.01'; iPreis.placeholder = 'Preis €';
-  const iGroesse = el('input'); iGroesse.type = 'number'; iGroesse.step = '0.01'; iGroesse.placeholder = 'Packungsgröße';
-  const iEinheit = el('select');
-  [['kg','pro 1 kg'],['g','pro 100 g'],['l','pro 1 l'],['ml','pro 100 ml'],['stueck','Stück']].forEach(([v,l]) => { const o = el('option', null, l); o.value = v; iEinheit.appendChild(o); });
-  const iSchild = el('input'); iSchild.type = 'number'; iSchild.step = '0.01'; iSchild.placeholder = 'Grundpreis Schild (optional)';
-  const res = el('div','res');
-  const hint = el('div','hint');
-  const btn = el('button','btn','Eintragen');
-
-  function berechne(){
-    const preis = parseFloat(iPreis.value), groesse = parseFloat(iGroesse.value), e = iEinheit.value;
-    if (!preis || !groesse){ res.textContent = ''; hint.textContent = ''; return; }
-    let gp;
-    if (e === 'g' || e === 'ml') gp = preis / (groesse / 1000);
-    else gp = preis / groesse;
-    gp = Math.round(gp * 100) / 100;
-    res.textContent = 'Berechnet: ' + gp.toFixed(2) + ' € / ' + (e==='g'||e==='kg'?'kg':(e==='ml'||e==='l'?'l':'Stück'));
-    const schild = parseFloat(iSchild.value);
-    hint.textContent = '';
-    if (schild && Math.abs(schild - gp) > 0.02){
-      hint.textContent = 'Grundpreis weicht ab – gilt das Schild evtl. für eine andere Packungsgröße?';
-    }
-  }
-  [iPreis, iGroesse, iSchild].forEach(x => x.oninput = berechne);
-  iEinheit.onchange = berechne;
-
-  btn.onclick = async () => {
-    const artikel = iArtikel.value.trim();
-    const preis = parseFloat(iPreis.value), groesse = parseFloat(iGroesse.value);
-    if (!artikel || !preis || !groesse){ alert('Artikel, Preis und Größe sind Pflicht.'); return; }
-    const { error } = await supabase.from('price_entries').insert({
-      tenant_id: profile.tenant_id, artikel, preis, packungsgroesse: groesse,
-      einheit: iEinheit.value, grundpreis_schild: parseFloat(iSchild.value) || null,
-      created_by: profile.id
-    });
-    if (error){ alert(error.message); return; }
-    await log('preis_eingetragen', null, { artikel, preis, groesse });
-    iArtikel.value = ''; iPreis.value = ''; iGroesse.value = ''; iSchild.value = ''; res.textContent = ''; hint.textContent = '';
-    await loadData(); render();
-  };
-
-  [iArtikel, iPreis, iGroesse, iEinheit, iSchild].forEach(x => row.appendChild(x));
-  row.appendChild(btn); row.appendChild(res); row.appendChild(hint);
-  card.appendChild(row);
-  app.appendChild(card);
-
-  app.appendChild(el('h3', null, 'Zuletzt eingetragen'));
-  const list = el('div','card');
-  if (!S.prices.length){ list.appendChild(el('p', null, 'Noch keine Preise.')); }
-  S.prices.slice(0, 20).forEach(p => {
-    const r = el('div','item');
-    r.appendChild(el('span', null, p.artikel + ': ' + p.preis.toFixed(2) + ' € für ' + p.packungsgroesse + ' ' + p.einheit + '  →  ' + (p.grundpreis_berechnet ? p.grundpreis_berechnet.toFixed(2) + ' €/Einheit' : '')));
-    list.appendChild(r);
-  });
-  app.appendChild(list);
-}
-
-/* ---------- Tab: Tagesabschluss ---------- */
-function tabAbschluss(){
-  app.appendChild(el('h2', null, 'Tagesabschluss'));
-  app.appendChild(el('p', null, 'Wie war der Tag?'));
-  const mw = el('div','moods');
-  ['gut','okay','schwer','schlecht'].forEach(w => {
-    const b = el('button', S.mood === w ? 'on' : '', w);
-    b.onclick = () => { S.mood = w; render(); };
-    mw.appendChild(b);
-  });
-  app.appendChild(mw);
-  const ta = el('textarea'); ta.rows = 4; ta.placeholder = 'Was war heute? (freiwillig)';
-  app.appendChild(ta);
-  app.appendChild(el('div','note','Bei Fragen: Nachricht an Betreuer.'));
-}
-
-/* ---------- Init ---------- */
+// Session wiederherstellen
 (async () => {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) await start();
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    session = data.session;
+    currentUser = data.session.user;
+    startApp();
+  }
 })();
+
+function startApp() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const isBetreuer = currentUser.email === BETREUER_EMAIL;
+  document.getElementById('user-info').textContent = currentUser.email + (isBetreuer ? ' (Betreuer)' : '');
+  const heute = new Date();
+  const dayNames = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const dayColors = ['#6a1b9a','#1565c0','#2e7d32','#ef6c00','#c62828','#00838f','#4e342e'];
+  document.getElementById('day-name').textContent = dayNames[heute.getDay()] + ', ' + heute.toLocaleDateString('de-DE');
+  document.getElementById('day-dot').style.background = dayColors[heute.getDay()];
+  loadPlan();
+  loadShopping();
+  loadPublicNotes();
+}
+
+// ====== Tagesplan ======
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+async function loadPlan() {
+  const list = document.getElementById('plan-list');
+  list.innerHTML = '<div class="empty">Lade …</div>';
+  const { data, error } = await sb.from('daily_plan_items')
+    .select('*').eq('plan_date', todayStr()).order('created_at', { ascending: true });
+  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
+  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Punkte für heute.</div>'; return; }
+  list.innerHTML = '';
+  data.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item' + (item.done ? ' done' : '');
+    div.innerHTML = `
+      <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
+      <div class="text">
+        <div>${escapeHtml(item.text)}</div>
+        <input type="text" class="comment" placeholder="Kommentar (optional)" value="${item.comment ? escapeHtml(item.comment) : ''}" data-id="${item.id}">
+      </div>
+      <button class="del" data-id="${item.id}" title="Löschen">×</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', async e => {
+      await sb.from('daily_plan_items').update({ done: e.target.checked }).eq('id', e.target.dataset.id);
+      e.target.closest('.item').classList.toggle('done', e.target.checked);
+    });
+  });
+  list.querySelectorAll('.comment').forEach(inp => {
+    inp.addEventListener('blur', async e => {
+      await sb.from('daily_plan_items').update({ comment: e.target.value }).eq('id', e.target.dataset.id);
+    });
+  });
+  list.querySelectorAll('.del').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      if (!confirm('Punkt löschen?')) return;
+      await sb.from('daily_plan_items').delete().eq('id', e.target.dataset.id);
+      loadPlan();
+    });
+  });
+}
+
+document.getElementById('plan-add').addEventListener('click', async () => {
+  const inp = document.getElementById('plan-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const { error } = await sb.from('daily_plan_items').insert({
+    user_id: currentUser.id, text, plan_date: todayStr()
+  });
+  if (error) { alert('Fehler: ' + error.message); return; }
+  inp.value = '';
+  loadPlan();
+});
+document.getElementById('plan-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('plan-add').click();
+});
+
+// ====== Einkaufsliste ======
+async function loadShopping() {
+  const list = document.getElementById('shop-list');
+  list.innerHTML = '<div class="empty">Lade …</div>';
+  const { data, error } = await sb.from('shopping_items').select('*').order('created_at', { ascending: true });
+  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
+  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Einträge.</div>'; return; }
+  list.innerHTML = '';
+  data.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item' + (item.done ? ' done' : '');
+    div.innerHTML = `
+      <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
+      <div class="text">${escapeHtml(item.text)}</div>
+      <button class="del" data-id="${item.id}" title="Löschen">×</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', async e => {
+      await sb.from('shopping_items').update({ done: e.target.checked }).eq('id', e.target.dataset.id);
+      e.target.closest('.item').classList.toggle('done', e.target.checked);
+    });
+  });
+  list.querySelectorAll('.del').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      if (!confirm('Eintrag löschen?')) return;
+      await sb.from('shopping_items').delete().eq('id', e.target.dataset.id);
+      loadShopping();
+    });
+  });
+}
+
+document.getElementById('shop-add').addEventListener('click', async () => {
+  const inp = document.getElementById('shop-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const { error } = await sb.from('shopping_items').insert({ user_id: currentUser.id, text });
+  if (error) { alert('Fehler: ' + error.message); return; }
+  inp.value = '';
+  loadShopping();
+});
+document.getElementById('shop-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('shop-add').click();
+});
+
+document.getElementById('shop-copy').addEventListener('click', async () => {
+  const { data } = await sb.from('shopping_items').select('*').eq('done', false).order('created_at', { ascending: true });
+  if (!data || !data.length) { alert('Liste ist leer.'); return; }
+  const text = 'Einkaufsliste:\n' + data.map(i => '- ' + i.text).join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('Liste kopiert. Jetzt z. B. per SMS einfügen.');
+  } catch (e) {
+    alert('Kopieren fehlgeschlagen: ' + e.message);
+  }
+});
+
+// ====== Öffentliche Notizen ======
+async function loadPublicNotes() {
+  const list = document.getElementById('pub-list');
+  list.innerHTML = '<div class="empty">Lade …</div>';
+  const { data, error } = await sb.from('public_notes').select('*').order('created_at', { ascending: false });
+  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
+  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Notizen.</div>'; return; }
+  list.innerHTML = '';
+  data.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div>
+      <button class="del" data-id="${item.id}" title="Löschen">×</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.del').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      if (!confirm('Notiz löschen?')) return;
+      await sb.from('public_notes').delete().eq('id', e.target.dataset.id);
+      loadPublicNotes();
+    });
+  });
+}
+
+document.getElementById('pub-add').addEventListener('click', async () => {
+  const inp = document.getElementById('pub-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const { error } = await sb.from('public_notes').insert({ user_id: currentUser.id, text });
+  if (error) { alert('Fehler: ' + error.message); return; }
+  inp.value = '';
+  loadPublicNotes();
+});
+document.getElementById('pub-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('pub-add').click();
+});
+
+// ====== i-Button: 8 Sekunden Langdruck ======
+const iBtn = document.getElementById('i-btn');
+let holdTimer = null;
+let holdStart = 0;
+
+function startHold(e) {
+  e.preventDefault();
+  if (currentUser.email !== BETREUER_EMAIL) {
+    alert('Nur für den Betreuer.');
+    return;
+  }
+  holdStart = Date.now();
+  iBtn.classList.add('holding');
+  holdTimer = setTimeout(() => {
+    iBtn.classList.remove('holding');
+    openPrivateModal();
+  }, 8000);
+}
+function cancelHold() {
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  iBtn.classList.remove('holding');
+}
+iBtn.addEventListener('pointerdown', startHold);
+iBtn.addEventListener('pointerup', cancelHold);
+iBtn.addEventListener('pointerleave', cancelHold);
+iBtn.addEventListener('pointercancel', cancelHold);
+
+function openPrivateModal() {
+  document.getElementById('private-modal').classList.add('show');
+  document.getElementById('private-pw').value = '';
+  document.getElementById('private-err').textContent = '';
+}
+document.getElementById('private-close').addEventListener('click', () => {
+  document.getElementById('private-modal').classList.remove('show');
+});
+
+document.getElementById('private-unlock').addEventListener('click', async () => {
+  const pw = document.getElementById('private-pw').value;
+  const err = document.getElementById('private-err');
+  err.textContent = '';
+  if (pw !== BETREUER_PASSWORT) { err.textContent = 'Falsches Passwort.'; return; }
+  document.getElementById('private-modal').classList.remove('show');
+  document.getElementById('private-card').style.display = 'block';
+  loadPrivateNotes();
+});
+
+async function loadPrivateNotes() {
+  const list = document.getElementById('priv-list');
+  list.innerHTML = '<div class="empty">Lade …</div>';
+  const { data, error } = await sb.from('private_notes').select('*').order('created_at', { ascending: false });
+  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
+  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine privaten Notizen.</div>'; return; }
+  list.innerHTML = '';
+  data.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div>
+      <button class="del" data-id="${item.id}" title="Löschen">×</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.del').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      if (!confirm('Private Notiz löschen?')) return;
+      await sb.from('private_notes').delete().eq('id', e.target.dataset.id);
+      loadPrivateNotes();
+    });
+  });
+}
+
+document.getElementById('priv-add').addEventListener('click', async () => {
+  const inp = document.getElementById('priv-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const { error } = await sb.from('private_notes').insert({ user_id: currentUser.id, text });
+  if (error) { alert('Fehler: ' + error.message); return; }
+  inp.value = '';
+  loadPrivateNotes();
+});
+document.getElementById('priv-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('priv-add').click();
+});
+
+// ====== Hilfsfunktion ======
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
 </script>
 </body>
 </html>
