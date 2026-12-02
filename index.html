@@ -627,7 +627,6 @@ document.getElementById('shop-sms').addEventListener('click', async () => {
   
   try { await navigator.clipboard.writeText(text); } catch(e) {}
   
-  // '?' am Anfang ist wichtig für Android, iOS ignoriert den Body
   window.location.href = 'sms:?&body=' + encodeURIComponent(text);
   
   setTimeout(() => {
@@ -679,9 +678,4 @@ document.getElementById('report-load').addEventListener('click', async () => {
   const days = parseInt(document.getElementById('report-range').value, 10);
   const since = new Date();
   since.setDate(since.getDate() - days);
-  const sinceIso = since.toISOString();
-  const content = document.getElementById('report-content');
-  content.innerHTML = '<div class="empty">Lade …</div>';
-
-  const [plan, shop, notes] = await Promise.all([
-    sb.from('daily_plan_items').select('*').gte('created_at', sinceIso).order('plan_date', { ascending: true }),
+  const sinceIso
