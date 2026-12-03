@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spezifikation & Anwendungsbeschreibung – Planungstool Jannick</title>
+<style>
+  :root {
+    --bg: #eef7f9; --card: #ffffff; --text: #1d2b25; --line: #d0e0e3;
+    --accent: #00838f; --accent-light: #e0f7fa;
+    --blue: #1565c0; --blue-light: #e3f2fd;
+    --orange: #ef6c00; --orange-light: #fff3e0;
+    --green: #2e7d32; --yellow: #f57c00; --red: #c62828;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    font-size: 16px; line-height: 1.6; color: var(--text); background: var(--bg);
+    display: flex; align-items: flex-start;
+  }
+  
+  /* Sidebar / Inhaltsverzeichnis */
+  nav {
+    position: sticky; top: 0; width: 300px; height: 100vh; overflow-y: auto;
+    background: var(--card); border-right: 1px solid var(--line); padding: 20px;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.05); flex-shrink: 0;
+  }
+  nav h2 { color: var(--blue); font-size: 18px; margin-top: 0; border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+  nav ul { list-style: none; padding: 0; margin: 0; }
+  nav li { margin-bottom: 8px; }
+  nav a { color: var(--text); text-decoration: none; font-size: 14px; display: block; padding: 6px 8px; border-radius: 6px; transition: background 0.2s; }
+  nav a:hover { background: var(--accent-light); color: var(--accent); }
+  nav .sub { padding-left: 20px; font-size: 13px; color: #555; }
+  
+  /* Main Content */
+  main { flex: 1; padding: 40px; max-width: 900px; }
+  h1 { color: var(--blue); font-size: 32px; margin-top: 0; }
+  h2 { color: var(--blue); font-size: 24px; margin-top: 40px; border-bottom: 2px solid var(--line); padding-bottom: 8px; scroll-margin-top: 20px; }
+  h3 { color: var(--accent); font-size: 20px; margin-top: 24px; scroll-margin-top: 20px; }
+  p { margin-bottom: 16px; }
+  
+  /* Callouts & Boxen */
+  .box { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; border-left: 5px solid var(--accent); }
+  .box-blue { border-left-color: var(--blue); }
+  .box-orange { border-left-color: var(--orange); }
+  .box-red { border-left-color: var(--red); }
+  .box h4 { margin-top: 0; font-size: 18px; color: var(--accent); }
+  
+  /* Mockups */
+  .mockup { border: 2px dashed #aaa; border-radius: 12px; padding: 20px; background: #fff; margin: 20px 0; font-family: 'Segoe UI', sans-serif; position: relative; }
+  .mockup::before { content: "🖥️ Screen-Beispiel"; position: absolute; top: -12px; left: 20px; background: #fff; padding: 0 8px; font-size: 12px; color: #777; font-weight: bold; }
+  .mockup-header { background: var(--blue); color: #fff; padding: 10px 16px; border-radius: 8px 8px 0 0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+  .mockup-body { padding: 16px; border: 1px solid #ddd; border-top: none; border-radius: 0 0 8px 8px; }
+  
+  .badge-h { background: var(--blue-light); color: var(--blue); padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+  .badge-t { background: var(--orange-light); color: var(--orange); padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+  
+  .progress-container { background: #e0e0e0; border-radius: 10px; height: 16px; overflow: hidden; margin: 8px 0; }
+  .progress-bar { height: 100%; width: 0%; border-radius: 10px; }
+  
+  /* Zurück nach oben Button */
+  .back-to-top {
+    display: inline-block; margin-top: 10px; font-size: 14px; color: var(--accent);
+    text-decoration: none; font-weight: bold;
+  }
+  .back-to-top:hover { text-decoration: underline; }
+  
+  @media (max-width: 800px) {
+    body { flex-direction: column; }
+    nav { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<nav>
+  <h2>Inhaltsverzeichnis</h2>
+  <ul>
+    <li><a href="#einleitung">1. Einleitung & Zielsetzung</a></li>
+    <li><a href="#design" class="sub">1.1 FASD-konformes Design</a></li>
+    <li><a href="#rollen">2. Rollen & Rechte</a></li>
+    <li><a href="#funktionen">3. Funktionen im Detail</a></li>
+    <li><a href="#tagesplan" class="sub">3.1 Tagesplan & Wiedervorlage</a></li>
+    <li><a href="#einkauf" class="sub">3.2 Einkaufsliste & Budget</a></li>
+    <li><a href="#kalender" class="sub">3.3 Kalender & Termine</a></li>
+    <li><a href="#ziele" class="sub">3.4 Ziele & Reflexion</a></li>
+    <li><a href="#betreuer">4. Die Betreueransicht</a></li>
+    <li><a href="#report" class="sub">4.1 Report & CSV-Export</a></li>
+    <li><a href="#review" class="sub">4.2 Der Review-Prozess</a></li>
+    <li><a href="#grenzen">5. Grenzen der App</a></li>
+    <li><a href="#zukunft">6. Zukünftige Erweiterungen</a></li>
+  </ul>
+</nav>
+
+<!-- Main Content -->
+<main>
+
+  <h1>Spezifikation & Anwendungsbeschreibung</h1>
+  <p><b>Projekt:</b> Planungstool für Jannick Reek<br>
+  <b>Version:</b> 3.0 (Interne Dokumentation für neue Betreuer & KI-Chats)<br>
+  <b>Zweck:</b> Dieses Dokument beschreibt die Funktionsweise der App, die pädagogischen Begründungen (FASD-Konformität) und die Zusammenarbeit zwischen Jannick und seinen Betreuern.</p>
+
+  <!-- 1. Einleitung -->
+  <h2 id="einleitung">1. Einleitung & Zielsetzung</h2>
+  <p>Jannick ist ein junger Erwachsener mit vermutetem FASD (Fetales Alkoholsyndrom). Er lebt in einer eigenen Wohnung und wird von ambulanten Fachkräften sowie seinem Vater (rechtlicher Betreuer) unterstützt. Die App wurde entwickelt, um Jannick eine <b>visuelle, sanfte und selbsterklärende Struktur</b> für seinen Alltag zu geben.</p>
+  <p><b>Das Hauptziel:</b> Jannick soll seinen Tag, seine Einkäufe und sein Geld selbstständig planen können, ohne durch zu viele Erinnerungen oder Kontrollen unter Druck gesetzt zu werden. Die App dient gleichzeitig als <b>Dokumentationsgrundlage</b> für Betreuer und Kostenträger.</p>
+
+  <h3 id="design">1.1 FASD-konformes Design (Begründungen)</h3>
+  <div class="box box-blue">
+    <h4>Warum keine Push-Benachrichtigungen?</h4>
+    <p>Menschen mit FASD reagieren oft stressig auf unerwartete Unterbrechungen. Die App sendet daher keine aktiven Alarme. Jannick entscheidet selbst, wann er die App öffnet und Aufgaben abarbeitet.</p>
+  </div>
+  <div class="box box-blue">
+    <h4>Warum große Schrift und wenige Farben?</h4>
+    <p>Die App nutzt eine ruhige Grundfarbe (Blau) und eine frische Akzentfarbe (Türkis), um die kognitive Last gering zu halten. Wichtige Buttons sind groß und haben klare Beschriftungen (z. B. „Ansehen“ statt „Expand“).</p>
+  </div>
+  <div class="box box-blue">
+    <h4>Warum die „Wiedervorlage“ statt rotem Mahnen?</h4>
+    <p>Unfertige Aufgaben werden nicht rot markiert (das erzeugt Schuldgefühle). Stattdessen erscheint ein sanfter blauer Kasten: <i>„Du hast noch 2 offene Punkte von früher. Möchtest du sie dir ansehen?“</i> – Jannick behält die Kontrolle.</p>
+  </div>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <!-- 2. Rollen -->
+  <h2 id="rollen">2. Rollen & Rechte</h2>
+  <p>Die App unterscheidet strikt zwischen zwei Rollen, die über die Supabase-Datenbank (`app_metadata.role`) gesteuert werden.</p>
+  <ul>
+    <li><b>Klient (Jannick):</b> Sieht den Tagesplan, die Einkaufsliste, das Budget, den Kalender und seine Ziele. Er kann Einträge abhaken, verschieben und kommentieren.</li>
+    <li><b>Betreuer (Vater, Nicole, Tanja):</b> Haben zusätzlich Zugriff auf den Report, die privaten Notizen (hinter dem „i“-Button) und können Ziele bestätigen, Kategorien ändern und die Wiedervorlage „verstecken“.</li>
+  </ul>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <!-- 3. Funktionen -->
+  <h2 id="funktionen">3. Funktionen im Detail</h2>
+  
+  <h3 id="tagesplan">3.1 Tagesplan & Wiedervorlage</h3>
+  <p>Der Tagesplan ist das Herzstück. Jannick kann vor- und zurückblättern (bis zu 30 Tage). Aufgaben, die er nicht geschafft hat, tauchen nicht sofort aufdringlich auf, sondern werden in der Wiedervorlage gesammelt.</p>
+  
+  <div class="mockup">
+    <div class="mockup-header">
+      <span>📅 Tagesplan</span>
+      <span style="font-size:14px; opacity:0.8">Heute</span>
+    </div>
+    <div class="mockup-body">
+      <div style="background:var(--accent-light); padding:10px; border-radius:8px; margin-bottom:16px; border:1px solid var(--accent);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--accent); font-weight:bold;">Du hast noch 2 offene Punkte von früher.</span>
+          <button style="background:var(--accent); color:#fff; border:none; padding:4px 8px; border-radius:6px;">Ansehen</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:12px; padding:8px 0; border-bottom:1px solid #eee;">
+        <input type="checkbox" checked disabled style="width:24px; height:24px; accent-color:var(--accent);">
+        <div style="flex:1; opacity:0.5; text-decoration:line-through;">Frühstück machen</div>
+      </div>
+      <div style="display:flex; gap:12px; padding:8px 0;">
+        <input type="checkbox" disabled style="width:24px; height:24px; accent-color:var(--accent);">
+        <div style="flex:1;">Zähne putzen</div>
+      </div>
+    </div>
+  </div>
+  <p><b>Anwendungsbeispiel:</b> Jannick hat am Montag vergessen, den Müll rauszubringen. Am Dienstag öffnet er die App. Statt einer roten Fehlermeldung sieht er den blauen Kasten. Er klickt auf „Ansehen“ und kann den Punkt mit einem Klick auf „Heute“ verschieben. Der Punkt wird mit einem kleinen ↪️-Symbol markiert, damit die Historie nachvollziehbar bleibt.</p>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <h3 id="einkauf">3.2 Einkaufsliste & Budget</h3>
+  <p>Die Einkaufsliste ist mit dem Budget verknüpft. Jeder Einkauf wird entweder dem Haushaltsgeld (blaues Label) oder dem Taschengeld (oranges Label) zugeordnet.</p>
+  
+  <div class="mockup">
+    <div class="mockup-header"><span>🛒 Einkaufsliste & Budget</span></div>
+    <div class="mockup-body">
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:14px; margin-bottom:4px;">
+          <span>Haushaltsgeld</span>
+          <span>Noch 45,00 € übrig</span>
+        </div>
+        <div class="progress-container" style="background:#e0e0e0; border-radius:10px; height:16px; overflow:hidden;">
+          <div style="height:100%; width:25%; background:var(--green);"></div>
+        </div>
+        <div style="font-size:12px; color:#777;">(ca. 1,50 € / Tag für 30 Tage)</div>
+      </div>
+      
+      <div style="border:1px solid #eee; padding:10px; border-radius:8px; background:#fafafa;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <input type="checkbox" disabled>
+          <span style="font-weight:bold;">Milch</span>
+          <span class="badge-h">🏠 Haushalt</span>
+        </div>
+        <div style="font-size:14px; color:#555; margin-left:32px;">
+          Geschätzt: 1,20 € | Bezahlt: <input type="number" value="1.29" style="width:60px; border:1px solid #ccc; border-radius:4px; padding:2px 4px;"> €
+        </div>
+      </div>
+    </div>
+  </div>
+  <p><b>Anwendungsbeispiel:</b> Jannick trägt „Milch“ ein und schätzt 1,20 €. Beim Einkauf stellt er fest, dass sie 1,29 € kostet. Er tippt den tatsächlichen Preis ein. Der Fortschrittsbalken aktualisiert sich sofort. Wenn er sein Budget überschreitet, wechselt der Balken von Grün auf Gelb und schließlich auf Rot. Zusätzlich kann er sein Budget durch die Umbuchungs-Funktion anpassen (z. B. 10 € vom Taschengeld ins Haushaltsgeld schieben).</p>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <h3 id="kalender">3.3 Kalender & Termine</h3>
+  <p>Der Kalender bietet eine Monatsansicht, in der Termine eingetragen werden können. Wichtig für die Selbstständigkeit: Termine können eine Dauer haben (30 Min bis Ganztägig) und als .ics-Datei exportiert werden.</p>
+  <div class="mockup">
+    <div class="mockup-header"><span>📅 Kalender: 15. Dezember</span></div>
+    <div class="mockup-body">
+      <div style="padding:10px; border-bottom:1px solid #eee;"><b>14:00 - 17:00</b> Arzttermin (3 Std.)</div>
+      <div style="padding:10px;"><b>Ganztägig</b> Nicole Lehmann (Betreuerin)</div>
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button style="background:#eee; border:none; padding:6px 12px; border-radius:6px; font-weight:bold;">📥 Als Kalender-Datei (.ics)</button>
+        <button style="background:#eee; border:none; padding:6px 12px; border-radius:6px; font-weight:bold;">📋 Als Text kopieren</button>
+      </div>
+    </div>
+  </div>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <h3 id="ziele">3.4 Ziele & Reflexion</h3>
+  <p>Die App arbeitet mit genau <b>5 Ziel-Slots</b>. Ein Slot ist entweder leer, aktiv oder erreicht. Dies verhindert Überforderung durch eine endlose Liste.</p>
+  <div class="mockup">
+    <div class="mockup-header"><span>🎯 Meine Ziele</span></div>
+    <div class="mockup-body">
+      <div style="border:2px solid var(--accent); background:var(--accent-light); padding:12px; border-radius:8px; margin-bottom:8px;">
+        <div style="font-weight:bold;">Zimmer aufräumen</div>
+        <div style="font-size:12px; color:#555;">Bis 15.12. | ⏳ Aktiv | Rating: Einfach (nur Betreuer)</div>
+      </div>
+      <div style="border:2px dashed #ccc; padding:12px; border-radius:8px; text-align:center; color:var(--accent); font-weight:bold;">
+        ➕ Neues Ziel wählen
+      </div>
+    </div>
+  </div>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <!-- 4. Betreueransicht -->
+  <h2 id="betreuer">4. Die Betreueransicht</h2>
+  <p>Wenn sich ein Betreuer (z. B. der Vater) einloggt, sieht er die gleiche Oberfläche wie Jannick, aber mit zusätzlichen Werkzeugen.</p>
+  
+  <h3 id="report">4.1 Report & CSV-Export</h3>
+  <p>Der Report bietet eine Übersicht über einen wählbaren Zeitraum (7 Tage, 1 Monat etc.). Er ist so formatiert, dass er direkt in Hilfeplangesprächen vorgelegt oder als E-Mail versendet werden kann.</p>
+  <div class="mockup">
+    <div class="mockup-header"><span>📊 Report (Betreuer)</span></div>
+    <div class="mockup-body">
+      <select style="padding:6px; border-radius:6px; margin-bottom:12px;"><option>Letzte 7 Tage</option></select>
+      <button style="background:var(--accent); color:#fff; border:none; padding:6px 12px; border-radius:6px;">Anzeigen</button>
+      
+      <div style="margin-top:16px; background:#f9f9f9; padding:12px; border-radius:8px;">
+        <h4 style="margin:0 0 8px; color:var(--accent);">Tagesplan (Auszug)</h4>
+        <ul style="margin:0; padding-left:20px; font-size:14px;">
+          <li>✓ Frühstück gemacht (10.12.)</li>
+          <li>✗ Müll rausbringen (10.12.) – <i>verschoben</i></li>
+          <li>✓ Einkauf erledigt (11.12.)</li>
+        </ul>
+        <h4 style="margin:16px 0 8px; color:var(--accent);">Ziele</h4>
+        <ul style="margin:0; padding-left:20px; font-size:14px;">
+          <li>🎉 Erreicht: Wäsche waschen (Bestätigt ✔️)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="review">4.2 Der Review-Prozess (Reflexion)</h3>
+  <div class="box box-orange">
+    <h4>Warum ein Review mit dem Betreuer?</h4>
+    <p>Menschen mit FASD fällt es oft schwer, die eigene Leistung realistisch einzuschätzen (Metakognition). Wenn ein Ziel erreicht ist, markiert Jannick es als „Erreicht“. Der Betreuer sieht dies im Ziel-Fenster und bestätigt es mit einem Häkchen (<b>✔️ Bestätigen</b>). Erst danach erscheint die Trophäe (🏆) in der Kopfzeile.</p>
+  </div>
+  <p><b>Kombinieren von Zielen:</b> Wenn 5 Ziele erreicht wurden, aber noch nicht ins Langzeitgedächtnis übergegangen sind („vertieft“), schlägt die App ein Gespräch vor. Der Betreuer kann dann z. B. die Ziele „Zähne putzen“ und „Duschen“ zu einem neuen Ziel „Morgenroutine“ zusammenfassen. Das neue Ziel erhält ein 🎖️-Symbol (2-in-1). Die alten Ziele bleiben unsichtbar in der Datenbank für den Report erhalten.</p>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <!-- 5. Grenzen -->
+  <h2 id="grenzen">5. Grenzen der App</h2>
+  <ul>
+    <li><b>Kein Bankkonto:</b> Die Budget-Funktion ist eine <i>Planungshilfe</i>. Das Geld muss Jannick immer noch selbst abheben und bezahlen. Die App weiß nicht automatisch, was er im Laden bezahlt hat, wenn er es nicht einträgt.</li>
+    <li><b>Kein Notruf:</b> Die App ersetzt keine Notrufnummer. Bei akuten Krisen muss das Telefon oder die 112 genutzt werden.</li>
+    <li><b>Keine Push-Benachrichtigungen:</b> Die App fordert Jannick nicht aktiv auf, sie zu öffnen. Das muss durch Routinen (z. B. nach dem Frühstück) etabliert werden.</li>
+  </ul>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <!-- 6. Zukunft -->
+  <h2 id="zukunft">6. Zukünftige Erweiterungen</h2>
+  <p>Für die nächsten Versionen sind folgende Punkte angedacht, aber noch nicht umgesetzt:</p>
+  <ul>
+    <li>Die UI zum Kombinieren von zwei Zielen (aktuell nur per SQL in der Datenbank möglich).</li>
+    <li>Das Löschen von Kalender-Terminen.</li>
+    <li>Die Integration von Fachkräften mit eigenen Logins (QR-Code-Scan).</li>
+  </ul>
+  <a href="#" class="back-to-top">↑ Nach oben</a>
+
+  <p style="margin-top:40px; font-size:14px; color:#777; text-align:center;">Erstellt für die interne Übergabe & Dokumentation · Stand: Dezember 2026</p>
+
+</main>
+
+</body>
+</html>
