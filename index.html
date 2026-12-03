@@ -453,17 +453,6 @@
     </div>
   </div>
 
-  <!-- Modal: Ziel kombinieren -->
-  <div id="combine-modal" class="modal">
-    <div class="box">
-      <h2>Ziele kombinieren</h2>
-      <p>Wähle ein Ziel aus, mit dem du das aktuelle kombinieren möchtest:</p>
-      <select id="combine-target" style="width:100%; margin-bottom:16px;"></select>
-      <button class="btn" id="combine-save" style="width:100%;">Zusammenfassen</button>
-      <button class="btn secondary" id="combine-close" style="width:100%; margin-top:8px;">Abbrechen</button>
-    </div>
-  </div>
-
 </div>
 
 <script>
@@ -765,25 +754,79 @@ document.getElementById('today-btn').addEventListener('click', () => { currentDa
 async function loadPlan() {
   const list = document.getElementById('plan-list');
   list.innerHTML = '<div class="empty">Lade …</div>';
-  const { data, error } = await sb.from('daily_plan_items').select('*').eq('plan_date', dateToStr(currentDate)).order('created_at', { ascending: true });
+  const dStr = dateToStr(currentDate);
+  const isPast = currentDate < today;
+  const isBetreuer = currentUser.app_metadata?.role === 'betreuer';
+
+  const { data, error } = await sb.from('daily_plan_items')
+    .select('*').eq('plan_date', dStr).order('created_at', { ascending: true });
+    
   if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Punkte für diesen Tag.</div>'; return; }
-  list.innerHTML = '';
   
-  data.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'item' + (item.done ? ' done' : '');
-    div.innerHTML = `
-      <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
-      <div class="text">
-        <div>${escapeHtml(item.text)}</div>
-        <input type="text" class="comment" placeholder="Kommentar (optional)" value="${item.comment ? escapeHtml(item.comment) : ''}" data-id="${item.id}">
-      </div>
-      <button class="del" data-id="${item.id}" title="Löschen">×</button>
-    `;
-    list.appendChild(div);
-  });
+  // Wiedervorlage laden (offene Punkte aus der Vergangenheit, die nicht versteckt sind)
+  let wvHtml = '';
+  if (!isPast) {
+    const { data: wvData } = await sb.from('daily_plan_items')
+      .select('*')
+      .lt('plan_date', dateToStr(today))
+      .eq('done', false)
+      .eq('hidden_by_betreuer', false)
+      .is('shifted_to', null);
+      
+    if (wvData && wvData.length > 0) {
+      wvHtml = `<div style="background:var(--accent-light); padding:10px; border-radius:8px; margin-bottom:16px; border:1px solid var(--accent);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--accent); font-weight:bold;">Du hast noch ${wvData.length} offene Punkte von früher.</span>
+          <button class="btn" id="show-wv-btn" style="padding:4px 8px; font-size:12px;">Ansehen</button>
+        </div>
+        <div id="wv-list" style="display:none; margin-top:10px; background:#fff; padding:10px; border-radius:6px;">
+          ${wvData.map(w => `
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:6px 0;">
+              <span>${escapeHtml(w.text)} <small>(${new Date(w.plan_date).toLocaleDateString('de-DE')})</small></span>
+              <div>
+                <button class="btn" onclick="shiftItem('${w.id}', '${dateToStr(today)}')" style="padding:4px 6px; font-size:11px;">Heute</button>
+                <button class="btn secondary" onclick="shiftItem('${w.id}', '${dateToStr(new Date(Date.now() + 86400000))}')" style="padding:4px 6px; font-size:11px;">Morgen</button>
+                ${isBetreuer ? `<button class="btn secondary" onclick="hideItem('${w.id}')" style="padding:4px 6px; font-size:11px;">👁️</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+  }
+
+  if (!data.length && !wvHtml) { list.innerHTML = '<div class="empty">Noch keine Punkte für diesen Tag.</div>'; return; }
   
+  list.innerHTML = wvHtml;
+
+  if (data.length) {
+    const dayList = document.createElement('div');
+    data.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'item' + (item.done ? ' done' : '');
+      const shiftIcon = item.shifted_to ? `<span style="color:var(--accent); font-size:12px; margin-left:4px;" title="Verschoben auf ${item.shifted_to}">↪️</span>` : '';
+      
+      div.innerHTML = `
+        <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
+        <div class="text">
+          <div>${escapeHtml(item.text)} ${shiftIcon}</div>
+          <input type="text" class="comment" placeholder="Kommentar (optional)" value="${item.comment ? escapeHtml(item.comment) : ''}" data-id="${item.id}">
+        </div>
+        ${(!isPast || isBetreuer) ? `<button class="del" data-id="${item.id}" title="Löschen">×</button>` : ''}
+      `;
+      dayList.appendChild(div);
+    });
+    list.appendChild(dayList);
+  }
+
+  // Event Listeners
+  if (document.getElementById('show-wv-btn')) {
+    document.getElementById('show-wv-btn').addEventListener('click', () => {
+      const wv = document.getElementById('wv-list');
+      wv.style.display = wv.style.display === 'none' ? 'block' : 'none';
+    });
+  }
+
   list.querySelectorAll('input[type=checkbox]').forEach(cb => {
     cb.addEventListener('change', async e => {
       await sb.from('daily_plan_items').update({ done: e.target.checked }).eq('id', e.target.dataset.id);
@@ -801,6 +844,17 @@ async function loadPlan() {
     });
   });
 }
+
+// Hilfsfunktionen für Wiedervorlage
+window.shiftItem = async function(id, targetDate) {
+  await sb.from('daily_plan_items').update({ shifted_to: targetDate, plan_date: targetDate }).eq('id', id);
+  loadPlan();
+};
+
+window.hideItem = async function(id) {
+  await sb.from('daily_plan_items').update({ hidden_by_betreuer: true }).eq('id', id);
+  loadPlan();
+};
 
 document.getElementById('plan-add').addEventListener('click', async () => {
   const inp = document.getElementById('plan-input');
@@ -1051,12 +1105,12 @@ document.getElementById('goal-cancel').addEventListener('click', () => {
   document.getElementById('goals-new-form').style.display = 'none';
 });
 
-async function markGoalReached(id) {
+window.markGoalReached = async function(id) {
   await sb.from('goals').update({ status: 'erreicht', reached_at: new Date().toISOString() }).eq('id', id);
   loadGoals();
 }
 
-async function approveGoal(id) {
+window.approveGoal = async function(id) {
   await sb.from('goals').update({ approved_at: new Date().toISOString() }).eq('id', id);
   loadGoals();
 }
@@ -1357,4 +1411,3 @@ function escapeHtml(s) {
 </script>
 </body>
 </html>
-```
