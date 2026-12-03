@@ -7,177 +7,182 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg:#f4f7f6; --card:#fff; --text:#1d2b25; --line:#dfe6e2;
-    --accent:#1b6b4a; --accent-light:#e6f4ec;
-    --danger:#e65100;
+    --bg:#eef7f9; --card:#ffffff; --text:#1d2b25; --line:#d0e0e3;
+    --accent:#00838f; /* Türkis */
+    --accent-light:#e0f7fa;
+    --blue:#1565c0; /* Blau */
+    --blue-light:#e3f2fd;
+    --orange:#ef6c00;
+    --orange-light:#fff3e0;
     --green:#2e7d32; --yellow:#f57c00; --red:#c62828;
   }
   * { box-sizing:border-box; }
   body {
-    margin:0; font-family:Arial,Helvetica,sans-serif; font-size:18px;
+    margin:0; font-family:'Segoe UI', Arial, Helvetica, sans-serif; font-size:18px;
     line-height:1.5; color:var(--text); background:var(--bg);
   }
   header {
-    background:var(--accent); color:#fff; padding:16px 20px;
+    background:var(--blue); color:#fff; padding:16px 20px;
     display:flex; justify-content:space-between; align-items:center;
-    flex-wrap:wrap; gap:8px;
+    flex-wrap:wrap; gap:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1);
   }
-  header h1 { margin:0; font-size:22px; }
+  header h1 { margin:0; font-size:22px; font-weight:bold; }
   header .user { font-size:14px; opacity:.9; }
-  .header-right { display:flex; align-items:center; gap:16px; }
   
-  /* Analoge Uhr */
+  /* Header Icons & Uhr */
+  .header-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .icon-btn {
+    background:rgba(255,255,255,0.15); border:none; color:#fff; font-size:20px;
+    width:40px; height:40px; border-radius:50%; cursor:pointer; display:flex;
+    align-items:center; justify-content:center; transition:background 0.2s;
+  }
+  .icon-btn:hover { background:rgba(255,255,255,0.3); }
+  .goal-icons { display:flex; gap:4px; font-size:20px; }
+  
   .analog-clock {
-    width:50px; height:50px; border:3px solid #fff; border-radius:50%;
+    width:44px; height:44px; border:3px solid #fff; border-radius:50%;
     position:relative; background:rgba(255,255,255,0.1); flex-shrink:0;
   }
-  .clock-face { position:absolute; inset:0; }
   .clock-tick { position:absolute; width:2px; height:4px; background:#fff; left:50%; margin-left:-1px; }
-  .tick-12 { top:2px; } 
-  .tick-3 { top:50%; right:2px; left:auto; margin-top:-2px; transform:rotate(90deg); } 
-  .tick-6 { bottom:2px; } 
-  .tick-9 { top:50%; left:2px; margin-top:-2px; transform:rotate(90deg); }
+  .tick-12 { top:2px; } .tick-3 { top:50%; right:2px; left:auto; margin-top:-2px; transform:rotate(90deg); } 
+  .tick-6 { bottom:2px; } .tick-9 { top:50%; left:2px; margin-top:-2px; transform:rotate(90deg); }
   .hand { position:absolute; bottom:50%; left:50%; transform-origin:bottom center; background:#fff; border-radius:2px; transition: transform 0.1s; }
-  .hour-hand { width:4px; height:14px; margin-left:-2px; }
-  .min-hand { width:2px; height:20px; margin-left:-1px; }
-  .center-dot { position:absolute; top:50%; left:50%; width:6px; height:6px; background:#fff; border-radius:50%; transform:translate(-50%,-50%); }
+  .hour-hand { width:3px; height:12px; margin-left:-1.5px; }
+  .min-hand { width:2px; height:16px; margin-left:-1px; }
+  .center-dot { position:absolute; top:50%; left:50%; width:4px; height:4px; background:#fff; border-radius:50%; transform:translate(-50%,-50%); }
 
-  header button {
+  header button.logout {
     background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.4);
     padding:6px 12px; border-radius:8px; cursor:pointer; font-size:14px;
   }
+
   main { max-width:900px; margin:0 auto; padding:16px; }
   .card {
-    background:var(--card); border-radius:12px; padding:16px;
-    margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08);
+    background:var(--card); border-radius:16px; padding:20px;
+    margin-bottom:20px; box-shadow:0 4px 12px rgba(0,0,0,0.05);
   }
-  .card h2 { margin:0 0 12px; font-size:20px; color:var(--accent); }
+  .card h2 { margin:0 0 16px; font-size:20px; color:var(--accent); display:flex; align-items:center; gap:8px; }
   
   /* Budget Bereich */
-  .budget-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .budget-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   @media(max-width:600px){ .budget-grid { grid-template-columns:1fr; } }
-  .budget-box { background:var(--bg); padding:12px; border-radius:8px; }
+  .budget-box { background:var(--bg); padding:16px; border-radius:12px; }
   .budget-box h3 { margin:0 0 8px; font-size:16px; color:var(--text); display:flex; justify-content:space-between; }
   .budget-inputs { display:flex; gap:8px; margin-bottom:8px; font-size:14px; align-items:center; flex-wrap:wrap; }
-  .budget-inputs input { width:70px; font-size:14px; padding:4px; border:1px solid var(--line); border-radius:4px; }
-  .progress-container { background:#e0e0e0; border-radius:10px; height:20px; overflow:hidden; margin:8px 0; }
-  .progress-bar { height:100%; width:0%; transition: width 0.3s, background-color 0.3s; }
-  .budget-text { font-size:13px; color:#555; margin-top:4px; }
-  .transfer-row { display:flex; gap:8px; margin-top:12px; align-items:center; font-size:14px; flex-wrap:wrap; background:#fff; padding:8px; border-radius:8px; border:1px dashed var(--line); }
+  .budget-inputs input { width:70px; font-size:14px; padding:6px; border:1px solid var(--line); border-radius:6px; }
+  .progress-container { background:#e0e0e0; border-radius:10px; height:16px; overflow:hidden; margin:8px 0; }
+  .progress-bar { height:100%; width:0%; transition: width 0.4s ease, background-color 0.3s; border-radius:10px; }
+  .budget-text { font-size:14px; color:#555; margin-top:4px; font-weight:bold; }
+  .transfer-row { display:flex; gap:8px; margin-top:16px; align-items:center; font-size:14px; flex-wrap:wrap; background:#fff; padding:12px; border-radius:12px; border:1px dashed var(--line); }
 
   /* Tagesplan Blätter-Funktion */
   .day-header {
     display:flex; align-items:center; justify-content:space-between; gap:10px; 
-    margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px;
+    margin-bottom:16px; padding:12px; background:var(--bg); border-radius:12px;
   }
   .day-nav-btn {
     background:#fff; border:2px solid var(--line); color:var(--text);
     padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:15px;
-    display:flex; align-items:center; gap:4px;
+    display:flex; align-items:center; gap:4px; transition:all 0.2s;
   }
-  .day-nav-btn:hover { border-color:var(--accent); color:var(--accent); }
-  .day-nav-btn:disabled { opacity:0.4; cursor:not-allowed; border-color:var(--line); color:var(--text); }
+  .day-nav-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .day-nav-btn:disabled { opacity:0.4; cursor:not-allowed; }
   .day-center { display:flex; flex-direction:column; align-items:center; text-align:center; }
   .day-title { font-size:18px; font-weight:bold; display:flex; align-items:center; gap:8px; }
   .day-dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; }
   .today-btn {
     background:var(--accent-light); color:var(--accent); border:1px solid var(--accent);
-    font-size:12px; padding:2px 8px; border-radius:12px; cursor:pointer; margin-top:4px;
+    font-size:12px; padding:4px 10px; border-radius:12px; cursor:pointer; margin-top:6px; font-weight:bold;
   }
-  .future-hint {
-    background:#fff3e0; color:#e65100; font-size:14px; padding:8px; 
-    border-radius:6px; text-align:center; margin-bottom:12px; display:none;
+  .time-hint {
+    background:var(--accent-light); color:var(--accent); font-size:14px; padding:10px; 
+    border-radius:8px; text-align:center; margin-bottom:16px; display:none; font-weight:bold;
   }
 
   .item {
-    display:flex; align-items:flex-start; gap:10px; padding:8px 0;
+    display:flex; align-items:flex-start; gap:12px; padding:10px 0;
     border-bottom:1px solid var(--line);
   }
   .item:last-child { border-bottom:none; }
-  .item input[type=checkbox] {
-    width:24px; height:24px; margin-top:2px; flex-shrink:0; cursor:pointer;
-  }
+  .item input[type=checkbox] { width:26px; height:26px; margin-top:2px; flex-shrink:0; cursor:pointer; accent-color:var(--accent); }
   .item .text { flex:1; }
-  .item.done .text { text-decoration:line-through; opacity:.6; }
-  .item .comment {
-    width:100%; margin-top:4px; font-size:16px; padding:6px 8px;
-    border:1px solid var(--line); border-radius:6px;
-  }
-  .item .del {
-    background:none; border:none; color:var(--danger); cursor:pointer;
-    font-size:18px; padding:0 4px;
-  }
-  .price-inputs { display:flex; gap:8px; margin-top:4px; font-size:14px; align-items:center;}
-  .price-inputs input { width:80px; font-size:14px; padding:4px; border:1px solid var(--line); border-radius:4px; }
+  .item.done .text { text-decoration:line-through; opacity:.5; }
+  .item .comment { width:100%; margin-top:6px; font-size:16px; padding:8px; border:1px solid var(--line); border-radius:6px; }
+  .item .del { background:none; border:none; color:var(--red); cursor:pointer; font-size:20px; padding:0 8px; }
   
-  .add-row {
-    display:flex; gap:8px; margin-top:12px;
+  /* Einkaufsliste */
+  .price-inputs { display:flex; gap:8px; margin-top:6px; font-size:14px; align-items:center;}
+  .price-inputs input { width:80px; font-size:14px; padding:6px; border:1px solid var(--line); border-radius:6px; }
+  
+  .badge-h { background:var(--blue-light); color:var(--blue); padding:4px 8px; border-radius:6px; font-size:12px; font-weight:bold; border:1px solid var(--blue-light); cursor:pointer; }
+  .badge-t { background:var(--orange-light); color:var(--orange); padding:4px 8px; border-radius:6px; font-size:12px; font-weight:bold; border:1px solid var(--orange-light); cursor:pointer; }
+  
+  .add-row { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;}
+  .add-row input, .add-row select {
+    font-size:16px; padding:10px; border:2px solid var(--line); border-radius:8px;
   }
-  .add-row input {
-    flex:1; font-size:18px; padding:8px 12px;
-    border:2px solid var(--line); border-radius:8px;
-  }
+  .add-row input[type=text] { flex:2; min-width:150px; }
+  .add-row input[type=number] { flex:1; min-width:80px; }
+  
   .btn {
-    font-size:16px; padding:8px 14px; border:none; border-radius:8px;
+    font-size:16px; padding:10px 16px; border:none; border-radius:8px;
     background:var(--accent); color:#fff; cursor:pointer; font-weight:bold;
+    transition:transform 0.1s, opacity 0.2s;
   }
-  .btn.secondary {
-    background:var(--accent-light); color:var(--accent);
-    border:2px solid var(--accent);
-  }
+  .btn:active { transform:scale(0.97); }
+  .btn.secondary { background:var(--accent-light); color:var(--accent); border:2px solid var(--accent); }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
   
-  #login, #forgot, #recovery {
-    max-width:400px; margin:60px auto; padding:20px;
-    background:#fff; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.1);
-  }
-  #login h1, #forgot h1, #recovery h1 { margin:0 0 16px; font-size:22px; color:var(--accent); }
-  #login input, #forgot input, #recovery input {
-    width:100%; font-size:18px; padding:10px 12px; margin-bottom:10px;
-    border:2px solid var(--line); border-radius:8px;
-  }
-  .err { color:var(--danger); font-size:14px; margin-top:8px; }
-  .msg { color:var(--accent); font-size:14px; margin-top:8px; font-weight:bold; }
-  .link-btn {
-    background:none; border:none; color:var(--accent); cursor:pointer;
-    font-size:14px; text-decoration:underline; padding:0;
-  }
-  
-  #i-btn {
-    position:fixed; bottom:20px; right:20px; width:56px; height:56px;
-    border-radius:50%; background:var(--accent); color:#fff; border:none;
-    font-size:22px; font-weight:bold; cursor:pointer;
-    box-shadow:0 2px 8px rgba(0,0,0,.2); user-select:none;
-    -webkit-user-select:none; touch-action:none; display:none;
-  }
-  #i-btn.holding { background:var(--danger); }
-  
-  #private-modal {
-    position:fixed; inset:0; background:rgba(0,0,0,.5);
+  /* Modals (allgemein) */
+  .modal {
+    position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100;
     display:none; align-items:center; justify-content:center; padding:16px;
   }
-  #private-modal.show { display:flex; }
-  #private-modal .box {
-    background:#fff; border-radius:12px; padding:20px; max-width:500px;
-    width:100%; max-height:80vh; overflow:auto;
+  .modal.show { display:flex; }
+  .modal .box {
+    background:#fff; border-radius:16px; padding:24px; max-width:500px;
+    width:100%; max-height:90vh; overflow:auto; box-shadow:0 10px 30px rgba(0,0,0,0.2);
   }
-  #private-modal input {
-    width:100%; font-size:18px; padding:10px 12px; margin-bottom:10px;
-    border:2px solid var(--line); border-radius:8px;
-  }
+  .modal h2 { margin:0 0 16px; color:var(--accent); font-size:22px; }
+  .modal input, .modal select { width:100%; font-size:16px; padding:10px; margin-bottom:12px; border:2px solid var(--line); border-radius:8px; }
   
-  .muted { font-size:14px; color:#777; }
-  .empty { color:#999; font-style:italic; padding:8px 0; }
-  .report-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
-  .report-filter select { font-size:16px; padding:8px; border-radius:8px; border:2px solid var(--line); }
-  .report-day { margin-bottom:16px; padding-bottom:12px; border-bottom:1px dashed var(--line); }
-  .report-day h3 { margin:0 0 8px; font-size:16px; color:var(--accent); }
-  .report-day ul { margin:0; padding-left:20px; }
+  /* Login */
+  #login, #forgot, #recovery {
+    max-width:400px; margin:60px auto; padding:24px;
+    background:#fff; border-radius:16px; box-shadow:0 4px 15px rgba(0,0,0,0.1);
+  }
+  #login h1, #forgot h1, #recovery h1 { margin:0 0 16px; font-size:24px; color:var(--accent); text-align:center; }
+  #login input, #forgot input, #recovery input { width:100%; font-size:18px; padding:12px; margin-bottom:12px; border:2px solid var(--line); border-radius:8px; }
+  .err { color:var(--red); font-size:14px; margin-top:8px; text-align:center;}
+  .link-btn { background:none; border:none; color:var(--accent); cursor:pointer; font-size:14px; text-decoration:underline; padding:0; }
+  
+  /* Kalender */
+  .cal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; }
+  .cal-day-name { font-size:12px; font-weight:bold; color:#777; margin-bottom:8px; }
+  .cal-day { padding:10px 0; border-radius:8px; cursor:pointer; font-size:16px; position:relative;}
+  .cal-day:hover { background:var(--bg); }
+  .cal-day.today { background:var(--accent-light); font-weight:bold; color:var(--accent); }
+  .cal-day.has-event::after { content:''; position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:6px; height:6px; background:var(--orange); border-radius:50%; }
+  
+  /* Ziele */
+  .goal-slot {
+    border:2px dashed var(--line); border-radius:12px; padding:16px; margin-bottom:12px;
+    display:flex; justify-content:space-between; align-items:center; background:#fff; cursor:pointer;
+    transition:all 0.2s;
+  }
+  .goal-slot:hover { border-color:var(--accent); background:var(--accent-light); }
+  .goal-slot.active { border:2px solid var(--accent); background:var(--accent-light); }
+  .goal-slot.reached { border:2px solid var(--orange); background:var(--orange-light); }
+  .goal-slot.vertieft { opacity:0.5; border:2px solid #ccc; background:#f0f0f0; }
+  
+  .badge { padding:4px 8px; border-radius:6px; font-size:12px; font-weight:bold; }
+  .badge.rating { background:#eee; color:#333; }
   
   @media (max-width:600px) {
     body { font-size:16px; }
     main { padding:12px; }
-    .card { padding:12px; }
+    .card { padding:16px; }
     .day-header { flex-direction:column; gap:8px; }
     .header-right { width:100%; justify-content:space-between; margin-top:8px; }
   }
@@ -187,11 +192,11 @@
 
 <!-- Login -->
 <div id="login">
-  <h1>Anmeldung</h1>
+  <h1>Planung – Jannick</h1>
   <input type="email" id="email" placeholder="E-Mail" autocomplete="username">
   <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password">
   <button class="btn" id="login-btn" style="width:100%">Anmelden</button>
-  <div style="margin-top:10px;text-align:center">
+  <div style="margin-top:12px;text-align:center">
     <button class="link-btn" id="forgot-btn">Passwort vergessen?</button>
   </div>
   <div class="err" id="login-err"></div>
@@ -199,11 +204,11 @@
 
 <!-- Passwort vergessen -->
 <div id="forgot" style="display:none">
-  <h1>Passwort vergessen</h1>
-  <p style="margin-top:0;font-size:15px">Gib deine E-Mail-Adresse ein. Du bekommst einen Link, um ein neues Passwort zu setzen.</p>
+  <h1>Passwort zurücksetzen</h1>
+  <p style="font-size:15px;text-align:center;">Gib deine E-Mail ein. Du bekommst einen Link.</p>
   <input type="email" id="forgot-email" placeholder="E-Mail">
   <button class="btn" id="forgot-send" style="width:100%">Link senden</button>
-  <div style="margin-top:10px;text-align:center">
+  <div style="margin-top:12px;text-align:center">
     <button class="link-btn" id="forgot-back">Zurück zur Anmeldung</button>
   </div>
   <div class="err" id="forgot-err"></div>
@@ -211,7 +216,7 @@
 
 <!-- Neues Passwort setzen -->
 <div id="recovery" style="display:none">
-  <h1>Neues Passwort setzen</h1>
+  <h1>Neues Passwort</h1>
   <input type="password" id="new-pw" placeholder="Neues Passwort">
   <button class="btn" id="new-pw-save" style="width:100%">Speichern</button>
   <div class="err" id="recovery-err"></div>
@@ -225,6 +230,15 @@
       <div class="user" id="user-info"></div>
     </div>
     <div class="header-right">
+      <!-- Erreichte Ziele (Trophäen) -->
+      <div class="goal-icons" id="header-goals"></div>
+      
+      <!-- Kalender Icon -->
+      <button class="icon-btn" id="open-calendar" title="Kalender">📅</button>
+      
+      <!-- Zielscheiben Icon -->
+      <button class="icon-btn" id="open-goals" title="Ziele">🎯</button>
+
       <!-- Analoge Uhr -->
       <div class="analog-clock">
         <div class="clock-face">
@@ -237,14 +251,15 @@
           <div class="center-dot"></div>
         </div>
       </div>
-      <button id="logout-btn">Abmelden</button>
+      
+      <button class="logout" id="logout-btn">Abmelden</button>
     </div>
   </header>
   
   <main>
-    <!-- Budget Karte (immer sichtbar) -->
+    <!-- Budget Karte -->
     <div class="card" id="budget-card">
-      <h2>Mein Geld (aktueller Monat)</h2>
+      <h2>💰 Mein Geld (aktueller Monat)</h2>
       <div class="budget-grid">
         <div class="budget-box">
           <h3>Haushaltsgeld</h3>
@@ -271,13 +286,13 @@
           <option value="t">Vom Taschengeld</option>
           <option value="h">Vom Haushaltsgeld</option>
         </select>
-        <input type="number" id="transfer-amount" placeholder="Betrag" step="0.01" style="width:80px; padding:4px; border:1px solid var(--line); border-radius:4px;">
-        <button class="btn secondary" id="transfer-btn" style="padding:4px 8px; font-size:14px;">Umbuchen</button>
+        <input type="number" id="transfer-amount" placeholder="Betrag" step="0.01" style="width:80px; padding:6px; border:1px solid var(--line); border-radius:6px;">
+        <button class="btn secondary" id="transfer-btn" style="padding:6px 12px; font-size:14px;">Umbuchen</button>
       </div>
     </div>
 
     <div class="card" id="plan-card">
-      <h2>Tagesplan</h2>
+      <h2>📅 Tagesplan</h2>
       
       <!-- Blätter-Funktion -->
       <div class="day-header">
@@ -291,9 +306,7 @@
         </div>
         <button class="day-nav-btn" id="next-day"><span id="next-date"></span> ▶</button>
       </div>
-      <div class="future-hint" id="future-hint">
-        Du schaust in die Zukunft. Du kannst hier schon Punkte für diesen Tag eintragen.
-      </div>
+      <div class="time-hint" id="time-hint"></div>
 
       <div id="plan-list"></div>
       <div class="add-row">
@@ -303,25 +316,26 @@
     </div>
 
     <div class="card">
-      <h2>Einkaufsliste</h2>
+      <h2>🛒 Einkaufsliste</h2>
       <div id="shop-list"></div>
-      <div class="add-row" style="flex-wrap:wrap;">
-        <input type="text" id="shop-input" placeholder="Neuer Eintrag …" style="flex: 2; min-width:150px;">
-        <input type="number" id="shop-est-price" placeholder="~ €" step="0.01" style="flex: 1; min-width:70px; font-size:18px; padding:8px; border:2px solid var(--line); border-radius:8px;">
-        <select id="shop-category" style="font-size:16px; padding:8px; border:2px solid var(--line); border-radius:8px;">
-          <option value="h">Haushalt</option>
-          <option value="t">Taschengeld</option>
+      <div class="add-row" style="align-items:flex-start;">
+        <input type="text" id="shop-input" list="shop-suggestions" placeholder="Was brauchst du?" style="flex:2;">
+        <datalist id="shop-suggestions"></datalist>
+        <input type="number" id="shop-est-price" placeholder="~ €" step="0.01" style="flex:1;">
+        <select id="shop-category" style="flex:1;">
+          <option value="h">🏠 Haushalt</option>
+          <option value="t">🎉 Taschengeld</option>
         </select>
         <button class="btn" id="shop-add">Hinzufügen</button>
       </div>
-      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+      <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn secondary" id="shop-copy">Liste kopieren</button>
         <button class="btn secondary" id="shop-sms">Per SMS senden</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>Öffentliche Notizen</h2>
+      <h2>📝 Öffentliche Notizen</h2>
       <div id="pub-list"></div>
       <div class="add-row">
         <input type="text" id="pub-input" placeholder="Neue Notiz …">
@@ -331,23 +345,24 @@
 
     <!-- Report (nur Betreuer) -->
     <div class="card" id="report-card" style="display:none">
-      <h2>Report / Übersicht</h2>
-      <div class="report-filter">
-        <select id="report-range">
+      <h2>📊 Report / Übersicht (Betreuer)</h2>
+      <div class="add-row" style="margin-bottom:16px;">
+        <select id="report-range" style="flex:1;">
           <option value="7">Letzte 7 Tage</option>
           <option value="30">Letzter Monat (30 Tage)</option>
           <option value="90">Letzte 3 Monate</option>
           <option value="365">Letztes Jahr</option>
         </select>
         <button class="btn" id="report-load">Anzeigen</button>
-        <button class="btn secondary" id="report-copy">Als Text kopieren</button>
-        <button class="btn secondary" id="report-csv">Als CSV herunterladen</button>
+        <button class="btn secondary" id="report-copy">Text kopieren</button>
+        <button class="btn secondary" id="report-csv">CSV Export</button>
       </div>
       <div id="report-content"><div class="empty">Zeitraum wählen und „Anzeigen" klicken.</div></div>
     </div>
 
+    <!-- Private Notizen (nur Betreuer) -->
     <div class="card" id="private-card" style="display:none">
-      <h2>Private Notizen (Betreuer)</h2>
+      <h2>🔒 Private Notizen (Betreuer)</h2>
       <div id="priv-list"></div>
       <div class="add-row">
         <input type="text" id="priv-input" placeholder="Neue private Notiz …">
@@ -356,18 +371,99 @@
     </div>
   </main>
 
-  <button id="i-btn" title="8 Sekunden halten">i</button>
+  <!-- i-Button für private Notizen -->
+  <button id="i-btn" style="position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; border:none; font-size:22px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.2); user-select:none; -webkit-user-select:none; touch-action:none; display:none;">i</button>
 
-  <div id="private-modal">
+  <!-- Modal: i-Button Passwort -->
+  <div id="private-modal" class="modal">
     <div class="box">
-      <h2 style="margin-top:0;color:var(--accent)">Private Notizen</h2>
+      <h2>Private Notizen</h2>
       <p class="muted">Passwort eingeben, um private Notizen zu laden.</p>
       <input type="password" id="private-pw" placeholder="Betreuer-Passwort">
       <button class="btn" id="private-unlock" style="width:100%">Entsperren</button>
       <div class="err" id="private-err"></div>
-      <button class="btn secondary" id="private-close" style="width:100%;margin-top:8px">Schließen</button>
+      <button class="btn secondary" id="private-close" style="width:100%;margin-top:12px">Schließen</button>
     </div>
   </div>
+
+  <!-- Modal: Kalender -->
+  <div id="calendar-modal" class="modal">
+    <div class="box" style="max-width:600px;">
+      <div class="cal-header">
+        <button class="btn secondary" id="cal-prev-month" style="padding:8px 12px;">◀</button>
+        <h2 style="margin:0; color:var(--accent);" id="cal-month-title"></h2>
+        <button class="btn secondary" id="cal-next-month" style="padding:8px 12px;">▶</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      
+      <div id="cal-day-view" style="display:none; margin-top:20px; border-top:1px solid var(--line); padding-top:16px;">
+        <h3 id="cal-day-title" style="margin-top:0; color:var(--accent);"></h3>
+        <div id="cal-events-list"></div>
+        <button class="btn" id="cal-add-event-btn" style="width:100%; margin-top:12px;">+ Termin hinzufügen</button>
+        
+        <!-- Formular für neuen Termin -->
+        <div id="cal-event-form" style="display:none; background:var(--bg); padding:16px; border-radius:8px; margin-top:12px;">
+          <input type="text" id="cal-event-title" placeholder="Was ist geplant? (z.B. Arzt)">
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input type="time" id="cal-event-time" style="flex:1;">
+            <select id="cal-event-duration" style="flex:1;">
+              <option value="30">30 Min</option>
+              <option value="60" selected>1 Std</option>
+              <option value="90">1,5 Std</option>
+              <option value="120">2 Std</option>
+              <option value="180">3 Std</option>
+              <option value="240">4 Std</option>
+              <option value="1440">Ganztägig</option>
+            </select>
+          </div>
+          <button class="btn" id="cal-save-event" style="width:100%;">Termin speichern</button>
+          <button class="btn secondary" id="cal-cancel-event" style="width:100%; margin-top:8px;">Abbrechen</button>
+        </div>
+        
+        <div style="display:flex; gap:8px; margin-top:16px;">
+          <button class="btn secondary" id="cal-export-ics" style="flex:1;">Export (.ics)</button>
+          <button class="btn secondary" id="cal-export-text" style="flex:1;">Export (Text)</button>
+        </div>
+      </div>
+      
+      <div style="margin-top:20px; display:flex; gap:8px;">
+        <button class="btn secondary" id="cal-export-month-ics" style="flex:1;">Monat exportieren (.ics)</button>
+        <button class="btn secondary" id="cal-close" style="flex:1;">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ziele -->
+  <div id="goals-modal" class="modal">
+    <div class="box" style="max-width:600px;">
+      <h2 style="margin-top:0; color:var(--accent); display:flex; justify-content:space-between; align-items:center;">
+        🎯 Meine Ziele
+        <button class="btn secondary" id="goals-close" style="padding:4px 8px; font-size:14px;">Schließen</button>
+      </h2>
+      <p class="muted" style="margin-top:-10px; margin-bottom:16px;">Klicke auf einen freien Slot, um ein neues Ziel zu wählen.</p>
+      
+      <div id="goals-slots"></div>
+      
+      <div id="goals-new-form" style="display:none; background:var(--bg); padding:16px; border-radius:8px; margin-top:16px;">
+        <input type="text" id="goal-title" placeholder="Was ist dein Ziel? (z.B. Zimmer aufräumen)">
+        <input type="date" id="goal-date">
+        <button class="btn" id="goal-save" style="width:100%;">Ziel speichern</button>
+        <button class="btn secondary" id="goal-cancel" style="width:100%; margin-top:8px;">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ziel kombinieren -->
+  <div id="combine-modal" class="modal">
+    <div class="box">
+      <h2>Ziele kombinieren</h2>
+      <p>Wähle ein Ziel aus, mit dem du das aktuelle kombinieren möchtest:</p>
+      <select id="combine-target" style="width:100%; margin-bottom:16px;"></select>
+      <button class="btn" id="combine-save" style="width:100%;">Zusammenfassen</button>
+      <button class="btn secondary" id="combine-close" style="width:100%; margin-top:8px;">Abbrechen</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -380,23 +476,23 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let session = null;
 let currentUser = null;
 let lastReportText = '';
-let currentReportData = { plan: [], shop: [], notes: [] };
+let currentReportData = { plan: [], shop: [], notes: [], goals: [] };
 let currentDate = new Date(); 
 const today = new Date();
 today.setHours(0,0,0,0);
-let currentBudget = null; // Hält die Daten des aktuellen Monats
+let currentBudget = null;
+let currentCalDate = new Date();
+let selectedCalDate = null;
+let currentGoals = [];
+let globalIsBetreuer = false;
 
-// ====== Uhr Logik ======
+// ====== Uhr & Icons ======
 function updateClock() {
   const now = new Date();
   const hours = now.getHours();
   const minutes = now.getMinutes();
-  
-  const hourDeg = (hours % 12) * 30 + (minutes / 60) * 30;
-  const minDeg = minutes * 6;
-  
-  document.getElementById('hour-hand').style.transform = `rotate(${hourDeg}deg)`;
-  document.getElementById('min-hand').style.transform = `rotate(${minDeg}deg)`;
+  document.getElementById('hour-hand').style.transform = `rotate(${(hours % 12) * 30 + (minutes / 60) * 30}deg)`;
+  document.getElementById('min-hand').style.transform = `rotate(${minutes * 6}deg)`;
 }
 setInterval(updateClock, 1000);
 
@@ -438,7 +534,7 @@ document.getElementById('forgot-send').addEventListener('click', async () => {
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
   if (error) { err.textContent = 'Fehler: ' + error.message; return; }
   err.style.color = 'var(--accent)';
-  err.textContent = 'Wenn die E-Mail existiert, wurde ein Link verschickt. Bitte prüfe dein Postfach.';
+  err.textContent = 'Wenn die E-Mail existiert, wurde ein Link verschickt.';
 });
 
 // ====== Recovery ======
@@ -463,7 +559,6 @@ document.getElementById('new-pw-save').addEventListener('click', async () => {
   setTimeout(() => { sb.auth.signOut(); show('login'); }, 1500);
 });
 
-// Session wiederherstellen
 (async () => {
   const { data } = await sb.auth.getSession();
   if (data.session) {
@@ -476,11 +571,12 @@ document.getElementById('new-pw-save').addEventListener('click', async () => {
 function startApp() {
   show('app');
   updateClock();
-  const isBetreuer = currentUser.app_metadata?.role === 'betreuer';
-  document.getElementById('user-info').textContent = currentUser.email + (isBetreuer ? ' (Betreuer)' : '');
+  globalIsBetreuer = currentUser.app_metadata?.role === 'betreuer';
+  document.getElementById('user-info').textContent = currentUser.email + (globalIsBetreuer ? ' (Betreuer)' : '');
   
-  if (isBetreuer) {
+  if (globalIsBetreuer) {
     document.getElementById('report-card').style.display = 'block';
+    document.getElementById('private-card').style.display = 'block';
     document.getElementById('i-btn').style.display = 'block';
   }
   
@@ -489,9 +585,10 @@ function startApp() {
   loadPlan();
   loadShopping();
   loadPublicNotes();
+  loadGoals();
 }
 
-// ====== BUDGET LOGIK ======
+// ====== Budget Logik ======
 function getMonthStr() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
@@ -499,32 +596,17 @@ function getMonthStr() {
 
 async function loadBudget() {
   const month = getMonthStr();
-  
   const { data, error } = await sb.from('monthly_budget')
-    .select('*')
-    .eq('user_id', currentUser.id)
-    .eq('month_str', month)
-    .single();
+    .select('*').eq('user_id', currentUser.id).eq('month_str', month).single();
     
-  if (error && error.code !== 'PGRST116') { // PGRST116 = keine Zeile gefunden
-    console.error(error);
-    return;
-  }
+  if (error && error.code !== 'PGRST116') return;
   
   if (data) {
     currentBudget = data;
   } else {
-    // Neuen Monat initialisieren
-    const newBudget = {
-      user_id: currentUser.id,
-      month_str: month,
-      budget_haushalt: 0,
-      budget_taschengeld: 0,
-      actual_haushalt: null,
-      actual_taschengeld: null
-    };
-    const { data: inserted, error: insErr } = await sb.from('monthly_budget').insert(newBudget).select().single();
-    if (!insErr) currentBudget = inserted;
+    const newBudget = { user_id: currentUser.id, month_str: month, budget_haushalt: 0, budget_taschengeld: 0 };
+    const { data: inserted } = await sb.from('monthly_budget').insert(newBudget).select().single();
+    if (inserted) currentBudget = inserted;
   }
   
   if (currentBudget) {
@@ -536,30 +618,22 @@ async function loadBudget() {
   }
 }
 
-// Budget-Änderungen speichern
 async function saveBudget() {
   if (!currentBudget) return;
-  
   const hStart = parseFloat(document.getElementById('b-h-start').value) || 0;
   const tStart = parseFloat(document.getElementById('b-t-start').value) || 0;
   const hActualRaw = document.getElementById('b-h-actual').value;
   const tActualRaw = document.getElementById('b-t-actual').value;
   
-  const hActual = hActualRaw === '' ? null : parseFloat(hActualRaw);
-  const tActual = tActualRaw === '' ? null : parseFloat(tActualRaw);
-  
   currentBudget.budget_haushalt = hStart;
   currentBudget.budget_taschengeld = tStart;
-  currentBudget.actual_haushalt = hActual;
-  currentBudget.actual_taschengeld = tActual;
+  currentBudget.actual_haushalt = hActualRaw === '' ? null : parseFloat(hActualRaw);
+  currentBudget.actual_taschengeld = tActualRaw === '' ? null : parseFloat(tActualRaw);
   
   await sb.from('monthly_budget').update({
-    budget_haushalt: hStart,
-    budget_taschengeld: tStart,
-    actual_haushalt: hActual,
-    actual_taschengeld: tActual
+    budget_haushalt: hStart, budget_taschengeld: tStart,
+    actual_haushalt: currentBudget.actual_haushalt, actual_taschengeld: currentBudget.actual_taschengeld
   }).eq('id', currentBudget.id);
-  
   calculateBudget();
 }
 
@@ -568,41 +642,25 @@ document.getElementById('b-t-start').addEventListener('change', saveBudget);
 document.getElementById('b-h-actual').addEventListener('change', saveBudget);
 document.getElementById('b-t-actual').addEventListener('change', saveBudget);
 
-// Einkäufe vom Budget abziehen
 async function calculateBudget() {
   if (!currentBudget) return;
-  
   const { data: shops } = await sb.from('shopping_items').select('*');
-  
-  let spentH = 0;
-  let spentT = 0;
+  let spentH = 0, spentT = 0;
   
   if (shops) {
     shops.forEach(s => {
-      // Wenn "Gekauft", zählt der tatsächliche Preis, sonst die Schätzung
-      let price = 0;
-      if (s.done) {
-        price = s.actual_price !== null ? s.actual_price : (s.estimated_price || 0);
-      } else {
-        price = s.estimated_price || 0;
-      }
-      
-      const cat = s.category || 'h'; // Standard: Haushalt
-      if (cat === 'h') spentH += price;
-      if (cat === 't') spentT += price;
+      let price = s.done ? (s.actual_price !== null ? s.actual_price : (s.estimated_price || 0)) : (s.estimated_price || 0);
+      if ((s.category || 'h') === 'h') spentH += price;
+      if (s.category === 't') spentT += price;
     });
   }
-  
-  // Fortschritt berechnen
   updateBudgetDisplay('h', currentBudget.budget_haushalt, currentBudget.actual_haushalt, spentH);
   updateBudgetDisplay('t', currentBudget.budget_taschengeld, currentBudget.actual_taschengeld, spentT);
 }
 
 function updateBudgetDisplay(type, start, actualOverride, spent) {
   const restCalc = start - spent;
-  // Wenn actualOverride gesetzt ist, nehmen wir diesen Wert als "echtes" Restgeld
   const rest = actualOverride !== null ? actualOverride : restCalc;
-  
   const percent = start > 0 ? Math.min(100, Math.max(0, ((start - rest) / start) * 100)) : 0;
   
   let color = 'var(--green)';
@@ -610,64 +668,45 @@ function updateBudgetDisplay(type, start, actualOverride, spent) {
   if (percent > 90) color = 'var(--red)';
   
   const bar = document.getElementById('bar-' + type);
-  bar.style.width = percent + '%';
-  bar.style.backgroundColor = color;
+  bar.style.width = percent + '%'; bar.style.backgroundColor = color;
   
   const today = new Date();
   const lastDay = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
-  const daysLeft = lastDay - today.getDate() + 1; // inklusive heute
+  const daysLeft = lastDay - today.getDate() + 1;
   const perDay = daysLeft > 0 ? (rest / daysLeft).toFixed(2) : 0;
   
-  document.getElementById('text-' + type).innerHTML = 
-    `Noch <b>${rest.toFixed(2)} €</b> übrig (${perDay} € / Tag für ${daysLeft} Tage)`;
+  document.getElementById('text-' + type).innerHTML = `Noch <b>${rest.toFixed(2)} €</b> übrig (${perDay} € / Tag für ${daysLeft} Tage)`;
 }
 
-// Umbuchen
 document.getElementById('transfer-btn').addEventListener('click', async () => {
   const from = document.getElementById('transfer-from').value;
   const amount = parseFloat(document.getElementById('transfer-amount').value);
-  if (isNaN(amount) || amount <= 0) { alert('Bitte gültigen Betrag eingeben.'); return; }
+  if (isNaN(amount) || amount <= 0) return;
   
-  // Wir müssen das auf die Start-Budgets anwenden und actual nullen, damit neu gerechnet wird
   let hStart = currentBudget.budget_haushalt;
   let tStart = currentBudget.budget_taschengeld;
   
   if (from === 't') {
-    if (tStart < amount) { alert('Nicht genug Taschengeld.'); return; }
-    tStart -= amount;
-    hStart += amount;
+    if (tStart < amount) return alert('Nicht genug Taschengeld.');
+    tStart -= amount; hStart += amount;
   } else {
-    if (hStart < amount) { alert('Nicht genug Haushaltsgeld.'); return; }
-    hStart -= amount;
-    tStart += amount;
+    if (hStart < amount) return alert('Nicht genug Haushaltsgeld.');
+    hStart -= amount; tStart += amount;
   }
   
-  currentBudget.budget_haushalt = hStart;
-  currentBudget.budget_taschengeld = tStart;
-  // Wenn "actual" überschrieben war, setzen wir es auf null, da die Startwerte sich geändert haben
-  currentBudget.actual_haushalt = null;
-  currentBudget.actual_taschengeld = null;
+  currentBudget.budget_haushalt = hStart; currentBudget.budget_taschengeld = tStart;
+  currentBudget.actual_haushalt = null; currentBudget.actual_taschengeld = null;
   
-  document.getElementById('b-h-start').value = hStart;
-  document.getElementById('b-t-start').value = tStart;
-  document.getElementById('b-h-actual').value = '';
-  document.getElementById('b-t-actual').value = '';
+  document.getElementById('b-h-start').value = hStart; document.getElementById('b-t-start').value = tStart;
+  document.getElementById('b-h-actual').value = ''; document.getElementById('b-t-actual').value = '';
   
-  await sb.from('monthly_budget').update({
-    budget_haushalt: hStart,
-    budget_taschengeld: tStart,
-    actual_haushalt: null,
-    actual_taschengeld: null
-  }).eq('id', currentBudget.id);
-  
+  await sb.from('monthly_budget').update({ budget_haushalt: hStart, budget_taschengeld: tStart, actual_haushalt: null, actual_taschengeld: null }).eq('id', currentBudget.id);
   document.getElementById('transfer-amount').value = '';
   calculateBudget();
 });
 
-// ====== Blätter-Funktion & Tages-Header ======
-function dateToStr(d) {
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-}
+// ====== Tagesplan & Zeitreise ======
+function dateToStr(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 
 function updateDayHeader() {
   const dayNames = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -689,51 +728,44 @@ function updateDayHeader() {
   if (diffPrev <= 30) {
     prevBtn.disabled = false;
     document.getElementById('prev-date').textContent = prev.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
-  } else {
-    prevBtn.disabled = true;
-    document.getElementById('prev-date').textContent = 'Max';
-  }
+  } else { prevBtn.disabled = true; document.getElementById('prev-date').textContent = 'Max'; }
   
   if (diffNext <= 30) {
     nextBtn.disabled = false;
     document.getElementById('next-date').textContent = next.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
+  } else { nextBtn.disabled = true; document.getElementById('next-date').textContent = 'Max'; }
+  
+  const hint = document.getElementById('time-hint');
+  const cur = new Date(currentDate); cur.setHours(0,0,0,0);
+  const diff = Math.round((cur - today) / (1000 * 60 * 60 * 24));
+  
+  if (diff === 0) {
+    hint.style.display = 'none';
+  } else if (diff === 1) {
+    hint.style.display = 'block'; hint.textContent = 'Das ist Morgen. Hier kannst du schon vorausplanen!';
+  } else if (diff === 2) {
+    hint.style.display = 'block'; hint.textContent = 'Das ist Übermorgen. Hier kannst du schon vorausplanen!';
+  } else if (diff === 3) {
+    hint.style.display = 'block'; hint.textContent = 'Das ist in 3 Tagen. Hier kannst du schon vorausplanen!';
+  } else if (diff > 3) {
+    hint.style.display = 'block'; hint.textContent = `Das ist ${diff} Tage in der Zukunft. Hier kannst du schon vorausplanen!`;
+  } else if (diff === -1) {
+    hint.style.display = 'block'; hint.textContent = 'Das ist Gestern. Du kannst hier nachschauen, was du geschafft hast.';
   } else {
-    nextBtn.disabled = true;
-    document.getElementById('next-date').textContent = 'Max';
+    hint.style.display = 'block'; hint.textContent = `Das ist ${Math.abs(diff)} Tage her. Du kannst hier nachschauen, was du geschafft hast.`;
   }
   
-  const isToday = currentDate.getTime() === today.getTime();
-  document.getElementById('today-btn').style.display = isToday ? 'none' : 'inline-block';
-  document.getElementById('future-hint').style.display = (currentDate > today) ? 'block' : 'none';
+  document.getElementById('today-btn').style.display = diff === 0 ? 'none' : 'inline-block';
 }
 
-document.getElementById('prev-day').addEventListener('click', () => {
-  currentDate.setDate(currentDate.getDate() - 1);
-  updateDayHeader();
-  loadPlan();
-});
+document.getElementById('prev-day').addEventListener('click', () => { currentDate.setDate(currentDate.getDate() - 1); updateDayHeader(); loadPlan(); });
+document.getElementById('next-day').addEventListener('click', () => { currentDate.setDate(currentDate.getDate() + 1); updateDayHeader(); loadPlan(); });
+document.getElementById('today-btn').addEventListener('click', () => { currentDate = new Date(today); updateDayHeader(); loadPlan(); });
 
-document.getElementById('next-day').addEventListener('click', () => {
-  currentDate.setDate(currentDate.getDate() + 1);
-  updateDayHeader();
-  loadPlan();
-});
-
-document.getElementById('today-btn').addEventListener('click', () => {
-  currentDate = new Date(today);
-  updateDayHeader();
-  loadPlan();
-});
-
-// ====== Tagesplan ======
 async function loadPlan() {
   const list = document.getElementById('plan-list');
   list.innerHTML = '<div class="empty">Lade …</div>';
-  const dStr = dateToStr(currentDate);
-  
-  const { data, error } = await sb.from('daily_plan_items')
-    .select('*').eq('plan_date', dStr).order('created_at', { ascending: true });
-    
+  const { data, error } = await sb.from('daily_plan_items').select('*').eq('plan_date', dateToStr(currentDate)).order('created_at', { ascending: true });
   if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
   if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Punkte für diesen Tag.</div>'; return; }
   list.innerHTML = '';
@@ -759,9 +791,7 @@ async function loadPlan() {
     });
   });
   list.querySelectorAll('.comment').forEach(inp => {
-    inp.addEventListener('blur', async e => {
-      await sb.from('daily_plan_items').update({ comment: e.target.value }).eq('id', e.target.dataset.id);
-    });
+    inp.addEventListener('blur', async e => { await sb.from('daily_plan_items').update({ comment: e.target.value }).eq('id', e.target.dataset.id); });
   });
   list.querySelectorAll('.del').forEach(btn => {
     btn.addEventListener('click', async e => {
@@ -776,35 +806,47 @@ document.getElementById('plan-add').addEventListener('click', async () => {
   const inp = document.getElementById('plan-input');
   const text = inp.value.trim();
   if (!text) return;
-  const dStr = dateToStr(currentDate);
-  
-  const { error } = await sb.from('daily_plan_items').insert({
-    user_id: currentUser.id, text, plan_date: dStr
-  });
-  if (error) { alert('Fehler: ' + error.message); return; }
+  await sb.from('daily_plan_items').insert({ user_id: currentUser.id, text, plan_date: dateToStr(currentDate) });
   inp.value = '';
   loadPlan();
 });
-document.getElementById('plan-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('plan-add').click();
-});
+document.getElementById('plan-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('plan-add').click(); });
 
-// ====== Einkaufsliste (mit Budget-Verknüpfung) ======
+// ====== Einkaufsliste ======
 async function loadShopping() {
   const list = document.getElementById('shop-list');
   list.innerHTML = '<div class="empty">Lade …</div>';
   const { data, error } = await sb.from('shopping_items').select('*').order('created_at', { ascending: true });
   if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Einträge.</div>'; calculateBudget(); return; }
+  
+  // Suggestions laden
+  const datalist = document.getElementById('shop-suggestions');
+  datalist.innerHTML = '';
+  if (data) {
+    const uniqueNames = [...new Set(data.map(item => item.text))];
+    uniqueNames.slice(-10).forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      datalist.appendChild(option);
+    });
+  }
+
+  if (!data || !data.length) { list.innerHTML = '<div class="empty">Noch keine Einträge.</div>'; calculateBudget(); return; }
   list.innerHTML = '';
+  
   data.forEach(item => {
     const div = document.createElement('div');
     div.className = 'item' + (item.done ? ' done' : '');
-    const catText = item.category === 't' ? 'Taschengeld' : 'Haushalt';
+    const badgeClass = item.category === 't' ? 'badge-t' : 'badge-h';
+    const badgeText = item.category === 't' ? '🎉 Taschengeld' : '🏠 Haushalt';
+    
     div.innerHTML = `
       <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
       <div class="text">
-        <div>${escapeHtml(item.text)} <span style="font-size:12px; background:#eee; padding:2px 4px; border-radius:4px;">${catText}</span></div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>${escapeHtml(item.text)}</span>
+          <span class="badge ${badgeClass}" data-id="${item.id}" style="cursor:pointer;" title="Klicken zum Ändern">${badgeText}</span>
+        </div>
         <div class="price-inputs">
           <span title="Geschätzter Preis">~</span>
           <input type="number" step="0.01" class="est-price" value="${item.estimated_price || ''}" data-id="${item.id}" placeholder="0.00">
@@ -826,27 +868,33 @@ async function loadShopping() {
       calculateBudget();
     });
   });
-  
   list.querySelectorAll('.est-price').forEach(inp => {
     inp.addEventListener('change', async e => {
-      const val = e.target.value === '' ? 0 : parseFloat(e.target.value);
-      await sb.from('shopping_items').update({ estimated_price: val }).eq('id', e.target.dataset.id);
+      await sb.from('shopping_items').update({ estimated_price: e.target.value === '' ? 0 : parseFloat(e.target.value) }).eq('id', e.target.dataset.id);
       calculateBudget();
     });
   });
-  
   list.querySelectorAll('.act-price').forEach(inp => {
     inp.addEventListener('change', async e => {
-      const val = e.target.value === '' ? null : parseFloat(e.target.value);
-      await sb.from('shopping_items').update({ actual_price: val }).eq('id', e.target.dataset.id);
+      await sb.from('shopping_items').update({ actual_price: e.target.value === '' ? null : parseFloat(e.target.value) }).eq('id', e.target.dataset.id);
       calculateBudget();
     });
   });
-
   list.querySelectorAll('.del').forEach(btn => {
     btn.addEventListener('click', async e => {
       if (!confirm('Eintrag löschen?')) return;
       await sb.from('shopping_items').delete().eq('id', e.target.dataset.id);
+      loadShopping();
+    });
+  });
+  
+  // Kategorie-Toggle
+  list.querySelectorAll('.badge').forEach(badge => {
+    badge.addEventListener('click', async e => {
+      const id = e.target.dataset.id;
+      const isCurrentlyT = e.target.classList.contains('badge-t');
+      const newCat = isCurrentlyT ? 'h' : 't';
+      await sb.from('shopping_items').update({ category: newCat }).eq('id', id);
       loadShopping();
     });
   });
@@ -860,50 +908,32 @@ document.getElementById('shop-add').addEventListener('click', async () => {
   const cat = document.getElementById('shop-category').value;
   const text = inp.value.trim();
   const price = parseFloat(inpPrice.value) || 0;
-  
   if (!text) return;
   
-  const { error } = await sb.from('shopping_items').insert({ 
-    user_id: currentUser.id, 
-    text: text,
-    estimated_price: price,
-    category: cat
-  });
+  const { error } = await sb.from('shopping_items').insert({ user_id: currentUser.id, text, estimated_price: price, category: cat });
   if (error) { alert('Fehler: ' + error.message); return; }
-  inp.value = '';
-  inpPrice.value = '';
+  inp.value = ''; inpPrice.value = '';
   loadShopping();
 });
-document.getElementById('shop-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('shop-add').click();
-});
+document.getElementById('shop-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('shop-add').click(); });
 
-// ====== SMS & Copy (unverändert) ======
 document.getElementById('shop-copy').addEventListener('click', async () => {
   const { data } = await sb.from('shopping_items').select('*').eq('done', false).order('created_at', { ascending: true });
-  if (!data || !data.length) { alert('Liste ist leer.'); return; }
+  if (!data || !data.length) return alert('Liste ist leer.');
   const text = 'Einkaufsliste:\n' + data.map(i => '- ' + i.text + (i.estimated_price ? ' (~' + i.estimated_price + ' €)' : '')).join('\n');
-  try {
-    await navigator.clipboard.writeText(text);
-    alert('Liste kopiert.');
-  } catch (e) {
-    alert('Kopieren fehlgeschlagen: ' + e.message);
-  }
+  try { await navigator.clipboard.writeText(text); alert('Liste kopiert.'); } catch (e) { alert('Kopieren fehlgeschlagen.'); }
 });
 
 document.getElementById('shop-sms').addEventListener('click', async () => {
   const { data } = await sb.from('shopping_items').select('*').eq('done', false).order('created_at', { ascending: true });
-  if (!data || !data.length) { alert('Liste ist leer.'); return; }
+  if (!data || !data.length) return alert('Liste ist leer.');
   const text = 'Einkaufsliste:\n' + data.map(i => '- ' + i.text + (i.estimated_price ? ' (~' + i.estimated_price + ' €)' : '')).join('\n');
   try { await navigator.clipboard.writeText(text); } catch(e) {}
   window.location.href = 'sms:?&body=' + encodeURIComponent(text);
-  setTimeout(() => {
-    alert('SMS-App geöffnet. Text in Zwischenablage.');
-  }, 500);
+  setTimeout(() => { alert('SMS-App geöffnet. Text in Zwischenablage.'); }, 500);
 });
 
-// ====== Öffentliche Notizen, Report, Private Notizen, i-Button ======
-// (Diese Funktionen bleiben exakt wie in der vorherigen Version)
+// ====== Öffentliche Notizen ======
 async function loadPublicNotes() {
   const list = document.getElementById('pub-list');
   list.innerHTML = '<div class="empty">Lade …</div>';
@@ -914,10 +944,7 @@ async function loadPublicNotes() {
   data.forEach(item => {
     const div = document.createElement('div');
     div.className = 'item';
-    div.innerHTML = `
-      <div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div>
-      <button class="del" data-id="${item.id}" title="Löschen">×</button>
-    `;
+    div.innerHTML = `<div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div><button class="del" data-id="${item.id}">×</button>`;
     list.appendChild(div);
   });
   list.querySelectorAll('.del').forEach(btn => {
@@ -928,178 +955,247 @@ async function loadPublicNotes() {
     });
   });
 }
-
 document.getElementById('pub-add').addEventListener('click', async () => {
-  const inp = document.getElementById('pub-input');
-  const text = inp.value.trim();
+  const inp = document.getElementById('pub-input'); const text = inp.value.trim();
   if (!text) return;
-  const { error } = await sb.from('public_notes').insert({ user_id: currentUser.id, text });
-  if (error) { alert('Fehler: ' + error.message); return; }
-  inp.value = '';
-  loadPublicNotes();
+  await sb.from('public_notes').insert({ user_id: currentUser.id, text });
+  inp.value = ''; loadPublicNotes();
 });
-document.getElementById('pub-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('pub-add').click();
-});
+document.getElementById('pub-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pub-add').click(); });
 
-// ====== Report (unverändert) ======
-document.getElementById('report-load').addEventListener('click', async () => {
-  const days = parseInt(document.getElementById('report-range').value, 10);
-  const since = new Date();
-  since.setDate(since.getDate() - days);
-  const sinceIso = since.toISOString();
-  const content = document.getElementById('report-content');
-  content.innerHTML = '<div class="empty">Lade …</div>';
+// ====== Ziele (Goals) ======
+async function loadGoals() {
+  const { data } = await sb.from('goals').select('*').order('created_at', { ascending: false });
+  currentGoals = data || [];
+  renderHeaderGoals();
+  renderGoalSlots();
+}
 
-  const [plan, shop, notes] = await Promise.all([
-    sb.from('daily_plan_items').select('*').gte('created_at', sinceIso).order('plan_date', { ascending: true }),
-    sb.from('shopping_items').select('*').gte('created_at', sinceIso).order('created_at', { ascending: true }),
-    sb.from('public_notes').select('*').gte('created_at', sinceIso).order('created_at', { ascending: true })
-  ]);
-
-  if (plan.error || shop.error || notes.error) {
-    content.innerHTML = '<div class="empty">Fehler beim Laden.</div>';
-    return;
+function renderHeaderGoals() {
+  const header = document.getElementById('header-goals');
+  const reached = currentGoals.filter(g => g.status === 'erreicht' && g.approved_at);
+  if (reached.length > 0) {
+    header.innerHTML = reached.slice(0, 5).map(() => '🏆').join('');
+    header.title = reached.length + " Ziele erreicht!";
+  } else {
+    header.innerHTML = '';
   }
+}
 
-  currentReportData.plan = plan.data || [];
-  currentReportData.shop = shop.data || [];
-  currentReportData.notes = notes.data || [];
-
-  const byDay = {};
-  currentReportData.plan.forEach(p => {
-    const d = p.plan_date || p.created_at.slice(0,10);
-    if (!byDay[d]) byDay[d] = [];
-    byDay[d].push(p);
-  });
-
-  let html = '';
-  let text = 'REPORT (letzte ' + days + ' Tage)\n\n';
-
-  if (!Object.keys(byDay).length && !currentReportData.shop.length && !currentReportData.notes.length) {
-    content.innerHTML = '<div class="empty">Keine Einträge im Zeitraum.</div>';
-    return;
+function renderGoalSlots() {
+  const container = document.getElementById('goals-slots');
+  container.innerHTML = '';
+  
+  const active = currentGoals.filter(g => g.status === 'aktiv' || g.status === 'erreicht');
+  const slots = 5;
+  
+  for (let i = 0; i < slots; i++) {
+    const div = document.createElement('div');
+    if (i < active.length) {
+      const goal = active[i];
+      let cls = 'goal-slot ' + goal.status;
+      let badge = goal.status === 'erreicht' ? '🎉 Erreicht' : '⏳ Aktiv';
+      let ratingBadge = globalIsBetreuer ? `<span class="badge rating">${goal.rating || 'einfach'}</span>` : '';
+      let actionBtn = '';
+      
+      if (goal.status === 'aktiv') {
+        actionBtn = `<button class="btn" onclick="markGoalReached('${goal.id}')" style="padding:6px 10px; font-size:12px;">Erreicht!</button>`;
+      } else if (goal.status === 'erreicht') {
+        if (globalIsBetreuer && !goal.approved_at) {
+          actionBtn = `<button class="btn" onclick="approveGoal('${goal.id}')" style="padding:6px 10px; font-size:12px; background:var(--green);">✔️ Bestätigen</button>`;
+        } else if (goal.approved_at) {
+          actionBtn = `<span style="color:var(--green); font-weight:bold;">✔️ Bestätigt</span>`;
+        } else {
+          actionBtn = `<span class="muted">Wartet auf Bestätigung</span>`;
+        }
+      }
+      
+      div.className = cls;
+      div.innerHTML = `
+        <div style="flex:1;">
+          <div style="font-weight:bold; font-size:16px;">${escapeHtml(goal.title)}</div>
+          <div class="muted" style="font-size:12px;">Bis ${new Date(goal.target_date).toLocaleDateString('de-DE')}</div>
+          <div style="margin-top:4px;">${badge} ${ratingBadge}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+          ${actionBtn}
+        </div>
+      `;
+      container.appendChild(div);
+    } else {
+      // Leerer Slot
+      div.className = 'goal-slot';
+      div.innerHTML = `<div style="width:100%; text-align:center; color:var(--accent); font-weight:bold;">➕ Neues Ziel wählen</div>`;
+      div.addEventListener('click', () => {
+        document.getElementById('goals-new-form').style.display = 'block';
+        document.getElementById('goal-title').focus();
+      });
+      container.appendChild(div);
+      break; // Nur den ersten leeren Slot anzeigen, damit man klicken kann
+    }
   }
+}
 
-  html += '<h3 style="color:var(--accent)">Tagesplan</h3>';
-  text += '--- TAGESPLAN ---\n';
-  if (!Object.keys(byDay).length) { html += '<div class="empty">Keine Einträge.</div>'; text += '(leer)\n'; }
-  Object.keys(byDay).sort().forEach(d => {
-    html += '<div class="report-day"><h3>' + new Date(d + 'T00:00:00').toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' }) + '</h3><ul>';
-    text += '\n[' + d + ']\n';
-    byDay[d].forEach(p => {
-      const mark = p.done ? '✓' : '✗';
-      html += '<li>' + mark + ' ' + escapeHtml(p.text) + (p.comment ? ' – <i>' + escapeHtml(p.comment) + '</i>' : '') + '</li>';
-      text += mark + ' ' + p.text + (p.comment ? ' – ' + p.comment : '') + '\n';
-    });
-    html += '</ul></div>';
-  });
-
-  html += '<h3 style="color:var(--accent)">Einkaufsliste</h3><ul>';
-  text += '\n--- EINKAUF ---\n';
-  if (!currentReportData.shop.length) { html += '<li class="empty">Keine Einträge.</li>'; text += '(leer)\n'; }
-  currentReportData.shop.forEach(s => {
-    const mark = s.done ? '✓' : '✗';
-    const price = s.actual_price ? ' (' + s.actual_price + ' €)' : (s.estimated_price ? ' (~' + s.estimated_price + ' €)' : '');
-    html += '<li>' + mark + ' ' + escapeHtml(s.text) + price + '</li>';
-    text += mark + ' ' + s.text + price + '\n';
-  });
-  html += '</ul>';
-
-  html += '<h3 style="color:var(--accent)">Öffentliche Notizen</h3><ul>';
-  text += '\n--- NOTIZEN ---\n';
-  if (!currentReportData.notes.length) { html += '<li class="empty">Keine Einträge.</li>'; text += '(leer)\n'; }
-  currentReportData.notes.forEach(n => {
-    html += '<li>' + new Date(n.created_at).toLocaleString('de-DE') + ': ' + escapeHtml(n.text) + '</li>';
-    text += new Date(n.created_at).toLocaleString('de-DE') + ': ' + n.text + '\n';
-  });
-  html += '</ul>';
-
-  content.innerHTML = html;
-  lastReportText = text;
+document.getElementById('goal-save').addEventListener('click', async () => {
+  const title = document.getElementById('goal-title').value.trim();
+  const date = document.getElementById('goal-date').value;
+  if (!title || !date) return alert('Bitte Titel und Datum eingeben.');
+  await sb.from('goals').insert({ user_id: currentUser.id, title, target_date: date, status: 'aktiv' });
+  document.getElementById('goal-title').value = '';
+  document.getElementById('goal-date').value = '';
+  document.getElementById('goals-new-form').style.display = 'none';
+  loadGoals();
 });
 
-document.getElementById('report-copy').addEventListener('click', async () => {
-  if (!lastReportText) { alert('Bitte zuerst einen Report anzeigen.'); return; }
-  try {
-    await navigator.clipboard.writeText(lastReportText);
-    alert('Report als Text kopiert.');
-  } catch (e) {
-    alert('Kopieren fehlgeschlagen: ' + e.message);
-  }
+document.getElementById('goal-cancel').addEventListener('click', () => {
+  document.getElementById('goals-new-form').style.display = 'none';
 });
 
-document.getElementById('report-csv').addEventListener('click', () => {
-  if (!currentReportData.plan.length && !currentReportData.shop.length && !currentReportData.notes.length) {
-    alert('Bitte zuerst einen Report anzeigen.');
-    return;
+async function markGoalReached(id) {
+  await sb.from('goals').update({ status: 'erreicht', reached_at: new Date().toISOString() }).eq('id', id);
+  loadGoals();
+}
+
+async function approveGoal(id) {
+  await sb.from('goals').update({ approved_at: new Date().toISOString() }).eq('id', id);
+  loadGoals();
+}
+
+// Modals (Calendar & Goals)
+document.getElementById('open-goals').addEventListener('click', () => document.getElementById('goals-modal').classList.add('show'));
+document.getElementById('goals-close').addEventListener('click', () => document.getElementById('goals-modal').classList.remove('show'));
+
+// ====== Kalender (Calendar) ======
+let currentCalMonth = new Date().getMonth();
+let currentCalYear = new Date().getFullYear();
+
+document.getElementById('open-calendar').addEventListener('click', () => {
+  document.getElementById('calendar-modal').classList.add('show');
+  document.getElementById('cal-day-view').style.display = 'none';
+  renderCalendar();
+});
+document.getElementById('cal-close').addEventListener('click', () => document.getElementById('calendar-modal').classList.remove('show'));
+
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const monthNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  document.getElementById('cal-month-title').textContent = monthNames[currentCalMonth] + ' ' + currentCalYear;
+  
+  const firstDay = new Date(currentCalYear, currentCalMonth, 1).getDay();
+  const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+  
+  const dayNames = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  dayNames.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-day-name';
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+  
+  const offset = firstDay === 0 ? 6 : firstDay - 1; // Montag als erster Tag
+  for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
+  
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = d;
+    const dateStr = `${currentCalYear}-${String(currentCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    
+    if (dateStr === dateToStr(today)) el.classList.add('today');
+    el.addEventListener('click', () => openCalDay(dateStr, d));
+    grid.appendChild(el);
   }
+}
 
-  let csvContent = "Typ;Datum;Text;Status;Kommentar/Preis\n";
-
-  currentReportData.plan.forEach(p => {
-    const status = p.done ? 'Erledigt' : 'Offen';
-    const text = `"${(p.text||'').replace(/"/g, '""')}"`;
-    const comment = `"${(p.comment||'').replace(/"/g, '""')}"`;
-    csvContent += `Tagesplan;${p.plan_date};${text};${status};${comment}\n`;
+function openCalDay(dateStr, dayNum) {
+  selectedCalDate = dateStr;
+  document.getElementById('cal-day-view').style.display = 'block';
+  const monthNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  document.getElementById('cal-day-title').textContent = `${dayNum}. ${monthNames[currentCalMonth]} ${currentCalYear}`;
+  
+  const list = document.getElementById('cal-events-list');
+  list.innerHTML = '<div class="empty">Lade …</div>';
+  
+  sb.from('calendar_events').select('*').eq('event_date', dateStr).then(({data}) => {
+    list.innerHTML = '';
+    if (!data || data.length === 0) {
+      list.innerHTML = '<div class="empty">Keine Termine an diesem Tag.</div>';
+    } else {
+      data.forEach(ev => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const timeStr = ev.start_time ? ev.start_time.slice(0,5) : 'Ganztägig';
+        div.innerHTML = `<div class="text"><b>${timeStr}</b> - ${escapeHtml(ev.title)}</div>`;
+        list.appendChild(div);
+      });
+    }
   });
+  
+  document.getElementById('cal-add-event-btn').style.display = 'block';
+  document.getElementById('cal-event-form').style.display = 'none';
+}
 
-  currentReportData.shop.forEach(s => {
-    const status = s.done ? 'Gekauft' : 'Offen';
-    const text = `"${(s.text||'').replace(/"/g, '""')}"`;
-    const price = s.actual_price !== null ? s.actual_price : (s.estimated_price || '');
-    csvContent += `Einkauf;${s.created_at.slice(0,10)};${text};${status};${price} €\n`;
-  });
-
-  currentReportData.notes.forEach(n => {
-    const text = `"${(n.text||'').replace(/"/g, '""')}"`;
-    csvContent += `Notiz;${n.created_at.slice(0,10)};${text};;\n`;
-  });
-
-  const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement("a");
-  const url = URL.createObjectURL(blob);
-  link.setAttribute("href", url);
-  link.setAttribute("download", `Report_${new Date().toISOString().slice(0,10)}.csv`);
-  link.style.visibility = 'hidden';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+document.getElementById('cal-add-event-btn').addEventListener('click', () => {
+  document.getElementById('cal-event-form').style.display = 'block';
+  document.getElementById('cal-add-event-btn').style.display = 'none';
 });
 
-// ====== i-Button (unverändert) ======
+document.getElementById('cal-cancel-event').addEventListener('click', () => {
+  document.getElementById('cal-event-form').style.display = 'none';
+  document.getElementById('cal-add-event-btn').style.display = 'block';
+});
+
+document.getElementById('cal-save-event').addEventListener('click', async () => {
+  const title = document.getElementById('cal-event-title').value.trim();
+  const time = document.getElementById('cal-event-time').value;
+  const dur = parseInt(document.getElementById('cal-event-duration').value);
+  if (!title) return alert('Bitte einen Titel eingeben.');
+  
+  await sb.from('calendar_events').insert({
+    user_id: currentUser.id, event_date: selectedCalDate,
+    start_time: time || null, duration_minutes: dur, title
+  });
+  
+  document.getElementById('cal-event-title').value = '';
+  document.getElementById('cal-add-event-btn').style.display = 'block';
+  document.getElementById('cal-event-form').style.display = 'none';
+  const dayNum = parseInt(selectedCalDate.split('-')[2]);
+  openCalDay(selectedCalDate, dayNum);
+});
+
+document.getElementById('cal-prev-month').addEventListener('click', () => {
+  currentCalMonth--; if (currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
+  renderCalendar();
+});
+document.getElementById('cal-next-month').addEventListener('click', () => {
+  currentCalMonth++; if (currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
+  renderCalendar();
+});
+
+// ====== i-Button (Passwort für private Notizen) ======
 const iBtn = document.getElementById('i-btn');
 let holdTimer = null;
 
 function startHold(e) {
   e.preventDefault();
-  if (!currentUser || currentUser.app_metadata?.role !== 'betreuer') {
-    alert('Nur für den Betreuer.');
-    return;
-  }
-  iBtn.classList.add('holding');
+  if (!currentUser || currentUser.app_metadata?.role !== 'betreuer') return;
+  iBtn.style.background = 'var(--red)';
   holdTimer = setTimeout(() => {
-    iBtn.classList.remove('holding');
-    openPrivateModal();
+    iBtn.style.background = 'var(--accent)';
+    document.getElementById('private-modal').classList.add('show');
   }, 8000);
 }
 function cancelHold() {
   if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-  iBtn.classList.remove('holding');
+  iBtn.style.background = 'var(--accent)';
 }
 iBtn.addEventListener('pointerdown', startHold);
 iBtn.addEventListener('pointerup', cancelHold);
 iBtn.addEventListener('pointerleave', cancelHold);
 iBtn.addEventListener('pointercancel', cancelHold);
 
-function openPrivateModal() {
-  document.getElementById('private-modal').classList.add('show');
-  document.getElementById('private-pw').value = '';
-  document.getElementById('private-err').textContent = '';
-}
-document.getElementById('private-close').addEventListener('click', () => {
-  document.getElementById('private-modal').classList.remove('show');
-});
+document.getElementById('private-close').addEventListener('click', () => document.getElementById('private-modal').classList.remove('show'));
 
 document.getElementById('private-unlock').addEventListener('click', async () => {
   const pw = document.getElementById('private-pw').value;
@@ -1121,10 +1217,7 @@ async function loadPrivateNotes() {
   data.forEach(item => {
     const div = document.createElement('div');
     div.className = 'item';
-    div.innerHTML = `
-      <div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div>
-      <button class="del" data-id="${item.id}" title="Löschen">×</button>
-    `;
+    div.innerHTML = `<div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div><button class="del" data-id="${item.id}">×</button>`;
     list.appendChild(div);
   });
   list.querySelectorAll('.del').forEach(btn => {
@@ -1137,24 +1230,131 @@ async function loadPrivateNotes() {
 }
 
 document.getElementById('priv-add').addEventListener('click', async () => {
-  const inp = document.getElementById('priv-input');
-  const text = inp.value.trim();
+  const inp = document.getElementById('priv-input'); const text = inp.value.trim();
   if (!text) return;
-  const { error } = await sb.from('private_notes').insert({ user_id: currentUser.id, text });
-  if (error) { alert('Fehler: ' + error.message); return; }
-  inp.value = '';
-  loadPrivateNotes();
-});
-document.getElementById('priv-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('priv-add').click();
+  await sb.from('private_notes').insert({ user_id: currentUser.id, text });
+  inp.value = ''; loadPrivateNotes();
 });
 
-// ====== Hilfsfunktion ======
+// ====== Report & CSV (Betreuer) ======
+document.getElementById('report-load').addEventListener('click', async () => {
+  const days = parseInt(document.getElementById('report-range').value, 10);
+  const since = new Date(); since.setDate(since.getDate() - days);
+  const content = document.getElementById('report-content');
+  content.innerHTML = '<div class="empty">Lade …</div>';
+
+  const [plan, shop, notes, goals] = await Promise.all([
+    sb.from('daily_plan_items').select('*').gte('created_at', since.toISOString()).order('plan_date', { ascending: true }),
+    sb.from('shopping_items').select('*').gte('created_at', since.toISOString()).order('created_at', { ascending: true }),
+    sb.from('public_notes').select('*').gte('created_at', since.toISOString()).order('created_at', { ascending: true }),
+    sb.from('goals').select('*').gte('created_at', since.toISOString()).order('created_at', { ascending: true })
+  ]);
+
+  currentReportData.plan = plan.data || [];
+  currentReportData.shop = shop.data || [];
+  currentReportData.notes = notes.data || [];
+  currentReportData.goals = goals.data || [];
+
+  let html = '<h3 style="color:var(--accent)">Ziele</h3><ul>';
+  if (!currentReportData.goals.length) html += '<li class="empty">Keine Einträge.</li>';
+  currentReportData.goals.forEach(g => {
+    const status = g.status === 'erreicht' ? '🎉 Erreicht' : (g.status === 'vertieft' ? '✅ Vertieft' : '⏳ Aktiv');
+    html += `<li>${status}: ${escapeHtml(g.title)} (Bis ${new Date(g.target_date).toLocaleDateString('de-DE')}) ${g.approved_at ? '✔️ Bestätigt' : ''}</li>`;
+  });
+  html += '</ul>';
+
+  html += '<h3 style="color:var(--accent)">Tagesplan (Auszug)</h3><ul>';
+  if (!currentReportData.plan.length) html += '<li class="empty">Keine Einträge.</li>';
+  currentReportData.plan.slice(0, 20).forEach(p => {
+    html += `<li>${p.done ? '✓' : '✗'} ${escapeHtml(p.text)} (${p.plan_date})</li>`;
+  });
+  html += '</ul>';
+  
+  content.innerHTML = html;
+});
+
+document.getElementById('report-csv').addEventListener('click', () => {
+  if (!currentReportData.plan.length && !currentReportData.goals.length) return alert('Bitte zuerst einen Report anzeigen.');
+  let csvContent = "Typ;Datum;Text;Status;Zusatzinfo\n";
+  
+  currentReportData.plan.forEach(p => {
+    csvContent += `Tagesplan;${p.plan_date};"${(p.text||'').replace(/"/g, '""')}";${p.done ? 'Erledigt' : 'Offen'};\n`;
+  });
+  currentReportData.goals.forEach(g => {
+    csvContent += `Ziel;${g.target_date};"${(g.title||'').replace(/"/g, '""')}";${g.status};Rating: ${g.rating}\n`;
+  });
+
+  const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `Report_${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+});
+
+// ====== Export Funktionen (Kalender) ======
+document.getElementById('cal-export-ics').addEventListener('click', async () => {
+  if (!selectedCalDate) return;
+  const { data } = await sb.from('calendar_events').select('*').eq('event_date', selectedCalDate);
+  if (!data || !data.length) return alert('Keine Termine an diesem Tag.');
+  generateICS(data, `Termine_${selectedCalDate}.ics`);
+});
+
+document.getElementById('cal-export-month-ics').addEventListener('click', async () => {
+  const start = `${currentCalYear}-${String(currentCalMonth+1).padStart(2,'0')}-01`;
+  const end = `${currentCalYear}-${String(currentCalMonth+1).padStart(2,'0')}-31`;
+  const { data } = await sb.from('calendar_events').select('*').gte('event_date', start).lte('event_date', end);
+  if (!data || !data.length) return alert('Keine Termine in diesem Monat.');
+  generateICS(data, `Termine_Monat_${currentCalMonth+1}.ics`);
+});
+
+function generateICS(events, filename) {
+  let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Jannick Planung//DE\n";
+  events.forEach(ev => {
+    ics += "BEGIN:VEVENT\n";
+    ics += `SUMMARY:${ev.title}\n`;
+    if (ev.start_time) {
+      const [h, m] = ev.start_time.split(':');
+      const dateStr = ev.event_date.replace(/-/g, '');
+      const dtStart = `${dateStr}T${h}${m}00`;
+      
+      let endH = parseInt(h) + Math.floor(ev.duration_minutes / 60);
+      let endM = parseInt(m) + (ev.duration_minutes % 60);
+      if (endM >= 60) { endH++; endM -= 60; }
+      const dtEnd = `${dateStr}T${String(endH).padStart(2,'0')}${String(endM).padStart(2,'0')}00`;
+      
+      ics += `DTSTART:${dtStart}\nDTEND:${dtEnd}\n`;
+    } else {
+      ics += `DTSTART;VALUE=DATE:${ev.event_date.replace(/-/g, '')}\n`;
+    }
+    ics += "END:VEVENT\n";
+  });
+  ics += "END:VCALENDAR";
+  
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+}
+
+document.getElementById('cal-export-text').addEventListener('click', async () => {
+  if (!selectedCalDate) return;
+  const { data } = await sb.from('calendar_events').select('*').eq('event_date', selectedCalDate);
+  if (!data || !data.length) return alert('Keine Termine an diesem Tag.');
+  
+  let text = `Termine am ${new Date(selectedCalDate).toLocaleDateString('de-DE')}:\n\n`;
+  data.forEach(ev => {
+    const timeStr = ev.start_time ? ev.start_time.slice(0,5) + ' Uhr' : 'Ganztägig';
+    text += `🗓️ ${timeStr} - ${ev.title}\n`;
+  });
+  
+  try { await navigator.clipboard.writeText(text); alert('Termine kopiert.'); } catch (e) { alert('Kopieren fehlgeschlagen.'); }
+});
+
 function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 </script>
 </body>
 </html>
+```
