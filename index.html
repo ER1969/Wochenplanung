@@ -806,26 +806,18 @@ async function loadPlan() {
       div.className = 'item' + (item.done ? ' done' : '');
       const shiftIcon = item.shifted_to ? `<span style="color:var(--accent); font-size:12px; margin-left:4px;" title="Verschoben auf ${item.shifted_to}">↪️</span>` : '';
       
-//      div.innerHTML = `
-//        <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
-//        <div class="text">
-//          <div>${escapeHtml(item.text)} ${shiftIcon}</div>
-//          <input type="text" class="comment" placeholder="Kommentar (optional)" value="${item.comment ? escapeHtml(item.comment) : ''}" data-id="${item.id}">
-//        </div>
-//        ${(!isPast || isBetreuer) ? `<button class="del" data-id="${item.id}" title="Löschen">×</button>` : ''}
-//      `;
-// "?" Button nur anzeigen, wenn der Tag vorbei ist, der Punkt offen ist und es kein Betreuer ist
-const questionMark = (isPast && !item.done) ? <button class="btn secondary" onclick="shiftItem('${item.id}', '${dateToStr(today)}')" style="padding:2px 6px; font-size:12px; margin-left:4px;" title="Noch offen? Auf heute verschieben">?</button> : '';
+      // "?" Button nur anzeigen, wenn der Tag vorbei ist, der Punkt offen ist und es kein Betreuer ist
+      const questionMark = (isPast && !item.done) ? `<button class="btn secondary" onclick="shiftItem('${item.id}', '${dateToStr(today)}')" style="padding:2px 6px; font-size:12px; margin-left:4px; border-radius:4px;" title="Noch offen? Auf heute verschieben">?</button>` : '';
 
-div.innerHTML = `
-  <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
-  <div class="text">
-    <div>${escapeHtml(item.text)} ${shiftIcon} ${questionMark}</div>
-    <input type="text" class="comment" placeholder="Kommentar (optional)" value="${item.comment ? escapeHtml(item.comment) : ''}" data-id="${item.id}">
-  </div>
-  ${(!isPast || isBetreuer) ? <button class="del" data-id="${item.id}" title="Löschen">×</button> : ''}
-`;
-   dayList.appendChild(div);
+      div.innerHTML = `
+        <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
+        <div class="text">
+          <div>${escapeHtml(item.text)} ${shiftIcon} ${questionMark}</div>
+          <input type="text" class="comment" placeholder="Kommentar (optional)" value="${item.comment ? escapeHtml(item.comment) : ''}" data-id="${item.id}">
+        </div>
+        ${(!isPast || isBetreuer) ? `<button class="del" data-id="${item.id}" title="Löschen">×</button>` : ''}
+      `;
+      dayList.appendChild(div);
     });
     list.appendChild(dayList);
   }
