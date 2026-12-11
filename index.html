@@ -5,188 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planung – Jannick</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-  :root {
-    --bg:#eef7f9; --card:#ffffff; --text:#1d2b25; --line:#d0e0e3;
-    --accent:#00838f; /* Türkis */
-    --accent-light:#e0f7fa;
-    --blue:#1565c0; /* Blau */
-    --blue-light:#e3f2fd;
-    --orange:#ef6c00;
-    --orange-light:#fff3e0;
-    --green:#2e7d32; --yellow:#f57c00; --red:#c62828;
-  }
-  * { box-sizing:border-box; }
-  body {
-    margin:0; font-family:'Segoe UI', Arial, Helvetica, sans-serif; font-size:18px;
-    line-height:1.5; color:var(--text); background:var(--bg);
-  }
-  header {
-    background:var(--blue); color:#fff; padding:16px 20px;
-    display:flex; justify-content:space-between; align-items:center;
-    flex-wrap:wrap; gap:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1);
-  }
-  header h1 { margin:0; font-size:22px; font-weight:bold; }
-  header .user { font-size:14px; opacity:.9; }
-  
-  /* Header Icons & Uhr */
-  .header-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
-  .icon-btn {
-    background:rgba(255,255,255,0.15); border:none; color:#fff; font-size:20px;
-    width:40px; height:40px; border-radius:50%; cursor:pointer; display:flex;
-    align-items:center; justify-content:center; transition:background 0.2s;
-  }
-  .icon-btn:hover { background:rgba(255,255,255,0.3); }
-  .goal-icons { display:flex; gap:4px; font-size:20px; }
-  
-  .analog-clock {
-    width:44px; height:44px; border:3px solid #fff; border-radius:50%;
-    position:relative; background:rgba(255,255,255,0.1); flex-shrink:0;
-  }
-  .clock-tick { position:absolute; width:2px; height:4px; background:#fff; left:50%; margin-left:-1px; }
-  .tick-12 { top:2px; } .tick-3 { top:50%; right:2px; left:auto; margin-top:-2px; transform:rotate(90deg); } 
-  .tick-6 { bottom:2px; } .tick-9 { top:50%; left:2px; margin-top:-2px; transform:rotate(90deg); }
-  .hand { position:absolute; bottom:50%; left:50%; transform-origin:bottom center; background:#fff; border-radius:2px; transition: transform 0.1s; }
-  .hour-hand { width:3px; height:12px; margin-left:-1.5px; }
-  .min-hand { width:2px; height:16px; margin-left:-1px; }
-  .center-dot { position:absolute; top:50%; left:50%; width:4px; height:4px; background:#fff; border-radius:50%; transform:translate(-50%,-50%); }
-
-  header button.logout {
-    background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.4);
-    padding:6px 12px; border-radius:8px; cursor:pointer; font-size:14px;
-  }
-
-  main { max-width:900px; margin:0 auto; padding:16px; }
-  .card {
-    background:var(--card); border-radius:16px; padding:20px;
-    margin-bottom:20px; box-shadow:0 4px 12px rgba(0,0,0,0.05);
-  }
-  .card h2 { margin:0 0 16px; font-size:20px; color:var(--accent); display:flex; align-items:center; gap:8px; }
-  
-  /* Budget Bereich */
-  .budget-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media(max-width:600px){ .budget-grid { grid-template-columns:1fr; } }
-  .budget-box { background:var(--bg); padding:16px; border-radius:12px; }
-  .budget-box h3 { margin:0 0 8px; font-size:16px; color:var(--text); display:flex; justify-content:space-between; }
-  .budget-inputs { display:flex; gap:8px; margin-bottom:8px; font-size:14px; align-items:center; flex-wrap:wrap; }
-  .budget-inputs input { width:70px; font-size:14px; padding:6px; border:1px solid var(--line); border-radius:6px; }
-  .progress-container { background:#e0e0e0; border-radius:10px; height:16px; overflow:hidden; margin:8px 0; }
-  .progress-bar { height:100%; width:0%; transition: width 0.4s ease, background-color 0.3s; border-radius:10px; }
-  .budget-text { font-size:14px; color:#555; margin-top:4px; font-weight:bold; }
-  .transfer-row { display:flex; gap:8px; margin-top:16px; align-items:center; font-size:14px; flex-wrap:wrap; background:#fff; padding:12px; border-radius:12px; border:1px dashed var(--line); }
-
-  /* Tagesplan Blätter-Funktion */
-  .day-header {
-    display:flex; align-items:center; justify-content:space-between; gap:10px; 
-    margin-bottom:16px; padding:12px; background:var(--bg); border-radius:12px;
-  }
-  .day-nav-btn {
-    background:#fff; border:2px solid var(--line); color:var(--text);
-    padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:15px;
-    display:flex; align-items:center; gap:4px; transition:all 0.2s;
-  }
-  .day-nav-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
-  .day-nav-btn:disabled { opacity:0.4; cursor:not-allowed; }
-  .day-center { display:flex; flex-direction:column; align-items:center; text-align:center; }
-  .day-title { font-size:18px; font-weight:bold; display:flex; align-items:center; gap:8px; }
-  .day-dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; }
-  .today-btn {
-    background:var(--accent-light); color:var(--accent); border:1px solid var(--accent);
-    font-size:12px; padding:4px 10px; border-radius:12px; cursor:pointer; margin-top:6px; font-weight:bold;
-  }
-  .time-hint {
-    background:var(--accent-light); color:var(--accent); font-size:14px; padding:10px; 
-    border-radius:8px; text-align:center; margin-bottom:16px; display:none; font-weight:bold;
-  }
-
-  .item {
-    display:flex; align-items:flex-start; gap:12px; padding:10px 0;
-    border-bottom:1px solid var(--line);
-  }
-  .item:last-child { border-bottom:none; }
-  .item input[type=checkbox] { width:26px; height:26px; margin-top:2px; flex-shrink:0; cursor:pointer; accent-color:var(--accent); }
-  .item .text { flex:1; }
-  .item.done .text { text-decoration:line-through; opacity:.5; }
-  .item .comment { width:100%; margin-top:6px; font-size:16px; padding:8px; border:1px solid var(--line); border-radius:6px; }
-  .item .del { background:none; border:none; color:var(--red); cursor:pointer; font-size:20px; padding:0 8px; }
-  
-  /* Einkaufsliste */
-  .price-inputs { display:flex; gap:8px; margin-top:6px; font-size:14px; align-items:center;}
-  .price-inputs input { width:80px; font-size:14px; padding:6px; border:1px solid var(--line); border-radius:6px; }
-  
-  .badge-h { background:var(--blue-light); color:var(--blue); padding:4px 8px; border-radius:6px; font-size:12px; font-weight:bold; border:1px solid var(--blue-light); cursor:pointer; }
-  .badge-t { background:var(--orange-light); color:var(--orange); padding:4px 8px; border-radius:6px; font-size:12px; font-weight:bold; border:1px solid var(--orange-light); cursor:pointer; }
-  
-  .add-row { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;}
-  .add-row input, .add-row select {
-    font-size:16px; padding:10px; border:2px solid var(--line); border-radius:8px;
-  }
-  .add-row input[type=text] { flex:2; min-width:150px; }
-  .add-row input[type=number] { flex:1; min-width:80px; }
-  
-  .btn {
-    font-size:16px; padding:10px 16px; border:none; border-radius:8px;
-    background:var(--accent); color:#fff; cursor:pointer; font-weight:bold;
-    transition:transform 0.1s, opacity 0.2s;
-  }
-  .btn:active { transform:scale(0.97); }
-  .btn.secondary { background:var(--accent-light); color:var(--accent); border:2px solid var(--accent); }
-  .btn:disabled { opacity:.5; cursor:not-allowed; }
-  
-  /* Modals (allgemein) */
-  .modal {
-    position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100;
-    display:none; align-items:center; justify-content:center; padding:16px;
-  }
-  .modal.show { display:flex; }
-  .modal .box {
-    background:#fff; border-radius:16px; padding:24px; max-width:500px;
-    width:100%; max-height:90vh; overflow:auto; box-shadow:0 10px 30px rgba(0,0,0,0.2);
-  }
-  .modal h2 { margin:0 0 16px; color:var(--accent); font-size:22px; }
-  .modal input, .modal select { width:100%; font-size:16px; padding:10px; margin-bottom:12px; border:2px solid var(--line); border-radius:8px; }
-  
-  /* Login */
-  #login, #forgot, #recovery {
-    max-width:400px; margin:60px auto; padding:24px;
-    background:#fff; border-radius:16px; box-shadow:0 4px 15px rgba(0,0,0,0.1);
-  }
-  #login h1, #forgot h1, #recovery h1 { margin:0 0 16px; font-size:24px; color:var(--accent); text-align:center; }
-  #login input, #forgot input, #recovery input { width:100%; font-size:18px; padding:12px; margin-bottom:12px; border:2px solid var(--line); border-radius:8px; }
-  .err { color:var(--red); font-size:14px; margin-top:8px; text-align:center;}
-  .link-btn { background:none; border:none; color:var(--accent); cursor:pointer; font-size:14px; text-decoration:underline; padding:0; }
-  
-  /* Kalender */
-  .cal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-  .cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; }
-  .cal-day-name { font-size:12px; font-weight:bold; color:#777; margin-bottom:8px; }
-  .cal-day { padding:10px 0; border-radius:8px; cursor:pointer; font-size:16px; position:relative;}
-  .cal-day:hover { background:var(--bg); }
-  .cal-day.today { background:var(--accent-light); font-weight:bold; color:var(--accent); }
-  .cal-day.has-event::after { content:''; position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:6px; height:6px; background:var(--orange); border-radius:50%; }
-  
-  /* Ziele */
-  .goal-slot {
-    border:2px dashed var(--line); border-radius:12px; padding:16px; margin-bottom:12px;
-    display:flex; justify-content:space-between; align-items:center; background:#fff; cursor:pointer;
-    transition:all 0.2s;
-  }
-  .goal-slot:hover { border-color:var(--accent); background:var(--accent-light); }
-  .goal-slot.active { border:2px solid var(--accent); background:var(--accent-light); }
-  .goal-slot.reached { border:2px solid var(--orange); background:var(--orange-light); }
-  .goal-slot.vertieft { opacity:0.5; border:2px solid #ccc; background:#f0f0f0; }
-  
-  .badge { padding:4px 8px; border-radius:6px; font-size:12px; font-weight:bold; }
-  .badge.rating { background:#eee; color:#333; }
-  
-  @media (max-width:600px) {
-    body { font-size:16px; }
-    main { padding:12px; }
-    .card { padding:16px; }
-    .day-header { flex-direction:column; gap:8px; }
-    .header-right { width:100%; justify-content:space-between; margin-top:8px; }
-  }
-</style>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 
@@ -230,16 +52,9 @@
       <div class="user" id="user-info"></div>
     </div>
     <div class="header-right">
-      <!-- Erreichte Ziele (Trophäen) -->
       <div class="goal-icons" id="header-goals"></div>
-      
-      <!-- Kalender Icon -->
       <button class="icon-btn" id="open-calendar" title="Kalender">📅</button>
-      
-      <!-- Zielscheiben Icon -->
       <button class="icon-btn" id="open-goals" title="Ziele">🎯</button>
-
-      <!-- Analoge Uhr -->
       <div class="analog-clock">
         <div class="clock-face">
           <div class="clock-tick tick-12"></div>
@@ -251,13 +66,11 @@
           <div class="center-dot"></div>
         </div>
       </div>
-      
       <button class="logout" id="logout-btn">Abmelden</button>
     </div>
   </header>
-  
+
   <main>
-    <!-- Budget Karte -->
     <div class="card" id="budget-card">
       <h2>💰 Mein Geld (aktueller Monat)</h2>
       <div class="budget-grid">
@@ -293,8 +106,6 @@
 
     <div class="card" id="plan-card">
       <h2>📅 Tagesplan</h2>
-      
-      <!-- Blätter-Funktion -->
       <div class="day-header">
         <button class="day-nav-btn" id="prev-day">◀ <span id="prev-date"></span></button>
         <div class="day-center">
@@ -307,7 +118,6 @@
         <button class="day-nav-btn" id="next-day"><span id="next-date"></span> ▶</button>
       </div>
       <div class="time-hint" id="time-hint"></div>
-
       <div id="plan-list"></div>
       <div class="add-row">
         <input type="text" id="plan-input" placeholder="Neuer Punkt …">
@@ -343,7 +153,6 @@
       </div>
     </div>
 
-    <!-- Report (nur Betreuer) -->
     <div class="card" id="report-card" style="display:none">
       <h2>📊 Report / Übersicht (Betreuer)</h2>
       <div class="add-row" style="margin-bottom:16px;">
@@ -360,7 +169,6 @@
       <div id="report-content"><div class="empty">Zeitraum wählen und „Anzeigen" klicken.</div></div>
     </div>
 
-    <!-- Private Notizen (nur Betreuer) -->
     <div class="card" id="private-card" style="display:none">
       <h2>🔒 Private Notizen (Betreuer)</h2>
       <div id="priv-list"></div>
@@ -371,10 +179,8 @@
     </div>
   </main>
 
-  <!-- i-Button für private Notizen -->
   <button id="i-btn" style="position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; border:none; font-size:22px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.2); user-select:none; -webkit-user-select:none; touch-action:none; display:none;">i</button>
 
-  <!-- Modal: i-Button Passwort -->
   <div id="private-modal" class="modal">
     <div class="box">
       <h2>Private Notizen</h2>
@@ -386,7 +192,6 @@
     </div>
   </div>
 
-  <!-- Modal: Kalender -->
   <div id="calendar-modal" class="modal">
     <div class="box" style="max-width:600px;">
       <div class="cal-header">
@@ -395,13 +200,10 @@
         <button class="btn secondary" id="cal-next-month" style="padding:8px 12px;">▶</button>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
-      
       <div id="cal-day-view" style="display:none; margin-top:20px; border-top:1px solid var(--line); padding-top:16px;">
         <h3 id="cal-day-title" style="margin-top:0; color:var(--accent);"></h3>
         <div id="cal-events-list"></div>
         <button class="btn" id="cal-add-event-btn" style="width:100%; margin-top:12px;">+ Termin hinzufügen</button>
-        
-        <!-- Formular für neuen Termin -->
         <div id="cal-event-form" style="display:none; background:var(--bg); padding:16px; border-radius:8px; margin-top:12px;">
           <input type="text" id="cal-event-title" placeholder="Was ist geplant? (z.B. Arzt)">
           <div style="display:flex; gap:8px; margin-bottom:12px;">
@@ -419,13 +221,11 @@
           <button class="btn" id="cal-save-event" style="width:100%;">Termin speichern</button>
           <button class="btn secondary" id="cal-cancel-event" style="width:100%; margin-top:8px;">Abbrechen</button>
         </div>
-        
         <div style="display:flex; gap:8px; margin-top:16px;">
           <button class="btn secondary" id="cal-export-ics" style="flex:1;">Export (.ics)</button>
           <button class="btn secondary" id="cal-export-text" style="flex:1;">Export (Text)</button>
         </div>
       </div>
-      
       <div style="margin-top:20px; display:flex; gap:8px;">
         <button class="btn secondary" id="cal-export-month-ics" style="flex:1;">Monat exportieren (.ics)</button>
         <button class="btn secondary" id="cal-close" style="flex:1;">Schließen</button>
@@ -433,7 +233,6 @@
     </div>
   </div>
 
-  <!-- Modal: Ziele -->
   <div id="goals-modal" class="modal">
     <div class="box" style="max-width:600px;">
       <h2 style="margin-top:0; color:var(--accent); display:flex; justify-content:space-between; align-items:center;">
@@ -441,9 +240,7 @@
         <button class="btn secondary" id="goals-close" style="padding:4px 8px; font-size:14px;">Schließen</button>
       </h2>
       <p class="muted" style="margin-top:-10px; margin-bottom:16px;">Klicke auf einen freien Slot, um ein neues Ziel zu wählen.</p>
-      
       <div id="goals-slots"></div>
-      
       <div id="goals-new-form" style="display:none; background:var(--bg); padding:16px; border-radius:8px; margin-top:16px;">
         <input type="text" id="goal-title" placeholder="Was ist dein Ziel? (z.B. Zimmer aufräumen)">
         <input type="date" id="goal-date">
@@ -453,964 +250,30 @@
     </div>
   </div>
 
+  <div id="combine-modal" class="modal">
+    <div class="box">
+      <h2>Ziele kombinieren</h2>
+      <p>Wähle die Ziele aus, die du zusammenfassen möchtest (max. 3):</p>
+      <div id="combine-checkboxes"></div>
+      <input type="text" id="combine-title" placeholder="Neuer Name für das kombinierte Ziel">
+      <button class="btn" id="combine-save" style="width:100%;">Zusammenfassen</button>
+      <button class="btn secondary" id="combine-close" style="width:100%; margin-top:8px;">Abbrechen</button>
+    </div>
+  </div>
 </div>
 
-<script>
-const SUPABASE_URL = 'https://tpmjlrxmzjzcohudsegr.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_DCTzSlqzCehAPzkzDfmleQ_LgDC76iL';
-const BETREUER_PASSWORT = '@BetreuerJR99$';
-
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let session = null;
-let currentUser = null;
-let lastReportText = '';
-let currentReportData = { plan: [], shop: [], notes: [], goals: [] };
-let currentDate = new Date(); 
-const today = new Date();
-today.setHours(0,0,0,0);
-let currentBudget = null;
-let currentCalDate = new Date();
-let selectedCalDate = null;
-let currentGoals = [];
-let globalIsBetreuer = false;
-
-// ====== Uhr & Icons ======
-function updateClock() {
-  const now = new Date();
-  const hours = now.getHours();
-  const minutes = now.getMinutes();
-  document.getElementById('hour-hand').style.transform = `rotate(${(hours % 12) * 30 + (minutes / 60) * 30}deg)`;
-  document.getElementById('min-hand').style.transform = `rotate(${minutes * 6}deg)`;
-}
-setInterval(updateClock, 1000);
-
-// ====== Ansichten ======
-function show(id) {
-  ['login','forgot','recovery','app'].forEach(x => {
-    document.getElementById(x).style.display = (x === id ? '' : 'none');
-  });
-}
-
-// ====== Login ======
-document.getElementById('login-btn').addEventListener('click', async () => {
-  const email = document.getElementById('email').value.trim();
-  const pw = document.getElementById('pw').value;
-  const err = document.getElementById('login-err');
-  err.textContent = '';
-  if (!email || !pw) { err.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
-  const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-  if (error) { err.textContent = 'Login fehlgeschlagen: ' + error.message; return; }
-  session = data.session;
-  currentUser = data.user;
-  startApp();
-});
-
-document.getElementById('logout-btn').addEventListener('click', async () => {
-  await sb.auth.signOut();
-  location.reload();
-});
-
-// ====== Passwort vergessen ======
-document.getElementById('forgot-btn').addEventListener('click', () => show('forgot'));
-document.getElementById('forgot-back').addEventListener('click', () => show('login'));
-document.getElementById('forgot-send').addEventListener('click', async () => {
-  const email = document.getElementById('forgot-email').value.trim();
-  const err = document.getElementById('forgot-err');
-  err.textContent = '';
-  if (!email) { err.textContent = 'Bitte E-Mail eingeben.'; return; }
-  const redirectTo = window.location.origin + window.location.pathname;
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
-  if (error) { err.textContent = 'Fehler: ' + error.message; return; }
-  err.style.color = 'var(--accent)';
-  err.textContent = 'Wenn die E-Mail existiert, wurde ein Link verschickt.';
-});
-
-// ====== Recovery ======
-sb.auth.onAuthStateChange(async (event, s) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    show('recovery');
-  } else if (event === 'SIGNED_IN' && s) {
-    session = s; currentUser = s.user;
-    if (document.getElementById('app').style.display === 'none') startApp();
-  }
-});
-
-document.getElementById('new-pw-save').addEventListener('click', async () => {
-  const pw = document.getElementById('new-pw').value;
-  const err = document.getElementById('recovery-err');
-  err.textContent = '';
-  if (pw.length < 6) { err.textContent = 'Mindestens 6 Zeichen.'; return; }
-  const { error } = await sb.auth.updateUser({ password: pw });
-  if (error) { err.textContent = 'Fehler: ' + error.message; return; }
-  err.style.color = 'var(--accent)';
-  err.textContent = 'Passwort gespeichert. Du kannst dich jetzt anmelden.';
-  setTimeout(() => { sb.auth.signOut(); show('login'); }, 1500);
-});
-
-(async () => {
-  const { data } = await sb.auth.getSession();
-  if (data.session) {
-    session = data.session;
-    currentUser = data.session.user;
-    startApp();
-  }
-})();
-
-function startApp() {
-  show('app');
-  updateClock();
-  globalIsBetreuer = currentUser.app_metadata?.role === 'betreuer';
-  document.getElementById('user-info').textContent = currentUser.email + (globalIsBetreuer ? ' (Betreuer)' : '');
-  
-  if (globalIsBetreuer) {
-    document.getElementById('report-card').style.display = 'block';
-    document.getElementById('private-card').style.display = 'block';
-    document.getElementById('i-btn').style.display = 'block';
-  }
-  
-  loadBudget();
-  updateDayHeader();
-  loadPlan();
-  loadShopping();
-  loadPublicNotes();
-  loadGoals();
-}
-
-// ====== Budget Logik ======
-function getMonthStr() {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
-}
-
-async function loadBudget() {
-  const month = getMonthStr();
-  const { data, error } = await sb.from('monthly_budget')
-    .select('*').eq('user_id', currentUser.id).eq('month_str', month).single();
-    
-  if (error && error.code !== 'PGRST116') return;
-  
-  if (data) {
-    currentBudget = data;
-  } else {
-    const newBudget = { user_id: currentUser.id, month_str: month, budget_haushalt: 0, budget_taschengeld: 0 };
-    const { data: inserted } = await sb.from('monthly_budget').insert(newBudget).select().single();
-    if (inserted) currentBudget = inserted;
-  }
-  
-  if (currentBudget) {
-    document.getElementById('b-h-start').value = currentBudget.budget_haushalt || 0;
-    document.getElementById('b-t-start').value = currentBudget.budget_taschengeld || 0;
-    document.getElementById('b-h-actual').value = currentBudget.actual_haushalt !== null ? currentBudget.actual_haushalt : '';
-    document.getElementById('b-t-actual').value = currentBudget.actual_taschengeld !== null ? currentBudget.actual_taschengeld : '';
-    calculateBudget();
-  }
-}
-
-async function saveBudget() {
-  if (!currentBudget) return;
-  const hStart = parseFloat(document.getElementById('b-h-start').value) || 0;
-  const tStart = parseFloat(document.getElementById('b-t-start').value) || 0;
-  const hActualRaw = document.getElementById('b-h-actual').value;
-  const tActualRaw = document.getElementById('b-t-actual').value;
-  
-  currentBudget.budget_haushalt = hStart;
-  currentBudget.budget_taschengeld = tStart;
-  currentBudget.actual_haushalt = hActualRaw === '' ? null : parseFloat(hActualRaw);
-  currentBudget.actual_taschengeld = tActualRaw === '' ? null : parseFloat(tActualRaw);
-  
-  await sb.from('monthly_budget').update({
-    budget_haushalt: hStart, budget_taschengeld: tStart,
-    actual_haushalt: currentBudget.actual_haushalt, actual_taschengeld: currentBudget.actual_taschengeld
-  }).eq('id', currentBudget.id);
-  calculateBudget();
-}
-
-document.getElementById('b-h-start').addEventListener('change', saveBudget);
-document.getElementById('b-t-start').addEventListener('change', saveBudget);
-document.getElementById('b-h-actual').addEventListener('change', saveBudget);
-document.getElementById('b-t-actual').addEventListener('change', saveBudget);
-
-async function calculateBudget() {
-  if (!currentBudget) return;
-  const { data: shops } = await sb.from('shopping_items').select('*');
-  let spentH = 0, spentT = 0;
-  
-  if (shops) {
-    shops.forEach(s => {
-      let price = s.done ? (s.actual_price !== null ? s.actual_price : (s.estimated_price || 0)) : (s.estimated_price || 0);
-      if ((s.category || 'h') === 'h') spentH += price;
-      if (s.category === 't') spentT += price;
-    });
-  }
-  updateBudgetDisplay('h', currentBudget.budget_haushalt, currentBudget.actual_haushalt, spentH);
-  updateBudgetDisplay('t', currentBudget.budget_taschengeld, currentBudget.actual_taschengeld, spentT);
-}
-
-function updateBudgetDisplay(type, start, actualOverride, spent) {
-  const restCalc = start - spent;
-  const rest = actualOverride !== null ? actualOverride : restCalc;
-  const percent = start > 0 ? Math.min(100, Math.max(0, ((start - rest) / start) * 100)) : 0;
-  
-  let color = 'var(--green)';
-  if (percent > 70) color = 'var(--yellow)';
-  if (percent > 90) color = 'var(--red)';
-  
-  const bar = document.getElementById('bar-' + type);
-  bar.style.width = percent + '%'; bar.style.backgroundColor = color;
-  
-  const today = new Date();
-  const lastDay = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
-  const daysLeft = lastDay - today.getDate() + 1;
-  const perDay = daysLeft > 0 ? (rest / daysLeft).toFixed(2) : 0;
-  
-  document.getElementById('text-' + type).innerHTML = `Noch <b>${rest.toFixed(2)} €</b> übrig (${perDay} € / Tag für ${daysLeft} Tage)`;
-}
-
-document.getElementById('transfer-btn').addEventListener('click', async () => {
-  const from = document.getElementById('transfer-from').value;
-  const amount = parseFloat(document.getElementById('transfer-amount').value);
-  if (isNaN(amount) || amount <= 0) return;
-  
-  let hStart = currentBudget.budget_haushalt;
-  let tStart = currentBudget.budget_taschengeld;
-  
-  if (from === 't') {
-    if (tStart < amount) return alert('Nicht genug Taschengeld.');
-    tStart -= amount; hStart += amount;
-  } else {
-    if (hStart < amount) return alert('Nicht genug Haushaltsgeld.');
-    hStart -= amount; tStart += amount;
-  }
-  
-  currentBudget.budget_haushalt = hStart; currentBudget.budget_taschengeld = tStart;
-  currentBudget.actual_haushalt = null; currentBudget.actual_taschengeld = null;
-  
-  document.getElementById('b-h-start').value = hStart; document.getElementById('b-t-start').value = tStart;
-  document.getElementById('b-h-actual').value = ''; document.getElementById('b-t-actual').value = '';
-  
-  await sb.from('monthly_budget').update({ budget_haushalt: hStart, budget_taschengeld: tStart, actual_haushalt: null, actual_taschengeld: null }).eq('id', currentBudget.id);
-  document.getElementById('transfer-amount').value = '';
-  calculateBudget();
-});
-
-// ====== Tagesplan & Zeitreise ======
-function dateToStr(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
-
-function updateDayHeader() {
-  const dayNames = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-  const dayColors = ['#6a1b9a','#1565c0','#2e7d32','#ef6c00','#c62828','#00838f','#4e342e'];
-  const day = currentDate.getDay();
-  
-  document.getElementById('day-name').textContent = dayNames[day] + ', ' + currentDate.toLocaleDateString('de-DE');
-  document.getElementById('day-dot').style.background = dayColors[day];
-  
-  const prev = new Date(currentDate); prev.setDate(prev.getDate() - 1);
-  const next = new Date(currentDate); next.setDate(next.getDate() + 1);
-  
-  const diffPrev = Math.floor((today - prev) / (1000 * 60 * 60 * 24));
-  const diffNext = Math.floor((next - today) / (1000 * 60 * 60 * 24));
-  
-  const prevBtn = document.getElementById('prev-day');
-  const nextBtn = document.getElementById('next-day');
-  
-  if (diffPrev <= 30) {
-    prevBtn.disabled = false;
-    document.getElementById('prev-date').textContent = prev.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
-  } else { prevBtn.disabled = true; document.getElementById('prev-date').textContent = 'Max'; }
-  
-  if (diffNext <= 30) {
-    nextBtn.disabled = false;
-    document.getElementById('next-date').textContent = next.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
-  } else { nextBtn.disabled = true; document.getElementById('next-date').textContent = 'Max'; }
-  
-  const hint = document.getElementById('time-hint');
-  const cur = new Date(currentDate); cur.setHours(0,0,0,0);
-  const diff = Math.round((cur - today) / (1000 * 60 * 60 * 24));
-  
-  if (diff === 0) {
-    hint.style.display = 'none';
-  } else if (diff === 1) {
-    hint.style.display = 'block'; hint.textContent = 'Das ist Morgen. Hier kannst du schon vorausplanen!';
-  } else if (diff === 2) {
-    hint.style.display = 'block'; hint.textContent = 'Das ist Übermorgen. Hier kannst du schon vorausplanen!';
-  } else if (diff === 3) {
-    hint.style.display = 'block'; hint.textContent = 'Das ist in 3 Tagen. Hier kannst du schon vorausplanen!';
-  } else if (diff > 3) {
-    hint.style.display = 'block'; hint.textContent = `Das ist ${diff} Tage in der Zukunft. Hier kannst du schon vorausplanen!`;
-  } else if (diff === -1) {
-    hint.style.display = 'block'; hint.textContent = 'Das ist Gestern. Du kannst hier nachschauen, was du geschafft hast.';
-  } else {
-    hint.style.display = 'block'; hint.textContent = `Das ist ${Math.abs(diff)} Tage her. Du kannst hier nachschauen, was du geschafft hast.`;
-  }
-  
-  document.getElementById('today-btn').style.display = diff === 0 ? 'none' : 'inline-block';
-}
-
-document.getElementById('prev-day').addEventListener('click', () => { currentDate.setDate(currentDate.getDate() - 1); updateDayHeader(); loadPlan(); });
-document.getElementById('next-day').addEventListener('click', () => { currentDate.setDate(currentDate.getDate() + 1); updateDayHeader(); loadPlan(); });
-document.getElementById('today-btn').addEventListener('click', () => { currentDate = new Date(today); updateDayHeader(); loadPlan(); });
-
-async function loadPlan() {
-  const list = document.getElementById('plan-list');
-  list.innerHTML = '<div class="empty">Lade …</div>';
-  const dStr = dateToStr(currentDate);
-  const isPast = currentDate < today;
-  const isBetreuer = currentUser.app_metadata?.role === 'betreuer';
-
-  const { data, error } = await sb.from('daily_plan_items')
-    .select('*').eq('plan_date', dStr).order('created_at', { ascending: true });
-    
-  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  
-  // Wiedervorlage laden (offene Punkte aus der Vergangenheit, die nicht versteckt sind)
-  let wvHtml = '';
-  if (!isPast) {
-    const { data: wvData } = await sb.from('daily_plan_items')
-      .select('*')
-      .lt('plan_date', dateToStr(today))
-      .eq('done', false)
-      .eq('hidden_by_betreuer', false)
-      .is('shifted_to', null);
-      
-    if (wvData && wvData.length > 0) {
-      wvHtml = `<div style="background:var(--accent-light); padding:10px; border-radius:8px; margin-bottom:16px; border:1px solid var(--accent);">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="color:var(--accent); font-weight:bold;">Du hast noch ${wvData.length} offene Punkte von früher.</span>
-          <button class="btn" id="show-wv-btn" style="padding:4px 8px; font-size:12px;">Ansehen</button>
-        </div>
-        <div id="wv-list" style="display:none; margin-top:10px; background:#fff; padding:10px; border-radius:6px;">
-          ${wvData.map(w => `
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:6px 0;">
-              <span>${escapeHtml(w.text)} <small>(${new Date(w.plan_date).toLocaleDateString('de-DE')})</small></span>
-              <div>
-                <button class="btn" onclick="shiftItem('${w.id}', '${dateToStr(today)}')" style="padding:4px 6px; font-size:11px;">Heute</button>
-                <button class="btn secondary" onclick="shiftItem('${w.id}', '${dateToStr(new Date(Date.now() + 86400000))}')" style="padding:4px 6px; font-size:11px;">Morgen</button>
-                ${isBetreuer ? `<button class="btn secondary" onclick="hideItem('${w.id}')" style="padding:4px 6px; font-size:11px;">👁️</button>` : ''}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>`;
-    }
-  }
-
-  if (!data.length && !wvHtml) { list.innerHTML = '<div class="empty">Noch keine Punkte für diesen Tag.</div>'; return; }
-  
-  list.innerHTML = wvHtml;
-
-  if (data.length) {
-    const dayList = document.createElement('div');
-    data.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'item' + (item.done ? ' done' : '');
-      const shiftIcon = item.shifted_to ? `<span style="color:var(--accent); font-size:12px; margin-left:4px;" title="Verschoben auf ${item.shifted_to}">↪️</span>` : '';
-      
-      // "?" Button nur anzeigen, wenn der Tag vorbei ist, der Punkt offen ist und es kein Betreuer ist
-      const questionMark = (isPast && !item.done) ? `<button class="btn secondary" onclick="shiftItem('${item.id}', '${dateToStr(today)}')" style="padding:2px 6px; font-size:12px; margin-left:4px; border-radius:4px;" title="Noch offen? Auf heute verschieben">?</button>` : '';
-
-      div.innerHTML = `
-        <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
-        <div class="text">
-          <div>${escapeHtml(item.text)} ${shiftIcon} ${questionMark}</div>
-          <input type="text" class="comment" placeholder="Kommentar (optional)" value="${item.comment ? escapeHtml(item.comment) : ''}" data-id="${item.id}">
-        </div>
-        ${(!isPast || isBetreuer) ? `<button class="del" data-id="${item.id}" title="Löschen">×</button>` : ''}
-      `;
-      dayList.appendChild(div);
-    });
-    list.appendChild(dayList);
-  }
-
-  // Event Listeners
-  if (document.getElementById('show-wv-btn')) {
-    document.getElementById('show-wv-btn').addEventListener('click', () => {
-      const wv = document.getElementById('wv-list');
-      wv.style.display = wv.style.display === 'none' ? 'block' : 'none';
-    });
-  }
-
-  list.querySelectorAll('input[type=checkbox]').forEach(cb => {
-    cb.addEventListener('change', async e => {
-      await sb.from('daily_plan_items').update({ done: e.target.checked }).eq('id', e.target.dataset.id);
-      e.target.closest('.item').classList.toggle('done', e.target.checked);
-    });
-  });
-  list.querySelectorAll('.comment').forEach(inp => {
-    inp.addEventListener('blur', async e => { await sb.from('daily_plan_items').update({ comment: e.target.value }).eq('id', e.target.dataset.id); });
-  });
-  list.querySelectorAll('.del').forEach(btn => {
-    btn.addEventListener('click', async e => {
-      if (!confirm('Punkt löschen?')) return;
-      await sb.from('daily_plan_items').delete().eq('id', e.target.dataset.id);
-      loadPlan();
-    });
-  });
-}
-
-// Hilfsfunktionen für Wiedervorlage
-window.shiftItem = async function(id, targetDate) {
-  await sb.from('daily_plan_items').update({ shifted_to: targetDate, plan_date: targetDate }).eq('id', id);
-  loadPlan();
-};
-
-window.hideItem = async function(id) {
-  await sb.from('daily_plan_items').update({ hidden_by_betreuer: true }).eq('id', id);
-  loadPlan();
-};
-
-document.getElementById('plan-add').addEventListener('click', async () => {
-  const inp = document.getElementById('plan-input');
-  const text = inp.value.trim();
-  if (!text) return;
-  await sb.from('daily_plan_items').insert({ user_id: currentUser.id, text, plan_date: dateToStr(currentDate) });
-  inp.value = '';
-  loadPlan();
-});
-document.getElementById('plan-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('plan-add').click(); });
-
-// ====== Einkaufsliste ======
-async function loadShopping() {
-  const list = document.getElementById('shop-list');
-  list.innerHTML = '<div class="empty">Lade …</div>';
-  const { data, error } = await sb.from('shopping_items').select('*').order('created_at', { ascending: true });
-  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  
-  // Suggestions laden
-  const datalist = document.getElementById('shop-suggestions');
-  datalist.innerHTML = '';
-  if (data) {
-    const uniqueNames = [...new Set(data.map(item => item.text))];
-    uniqueNames.slice(-10).forEach(name => {
-      const option = document.createElement('option');
-      option.value = name;
-      datalist.appendChild(option);
-    });
-  }
-
-  if (!data || !data.length) { list.innerHTML = '<div class="empty">Noch keine Einträge.</div>'; calculateBudget(); return; }
-  list.innerHTML = '';
-  
-  data.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'item' + (item.done ? ' done' : '');
-    const badgeClass = item.category === 't' ? 'badge-t' : 'badge-h';
-    const badgeText = item.category === 't' ? '🎉 Taschengeld' : '🏠 Haushalt';
-    
-    div.innerHTML = `
-      <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}">
-      <div class="text">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span>${escapeHtml(item.text)}</span>
-          <span class="badge ${badgeClass}" data-id="${item.id}" style="cursor:pointer;" title="Klicken zum Ändern">${badgeText}</span>
-        </div>
-        <div class="price-inputs">
-          <span title="Geschätzter Preis">~</span>
-          <input type="number" step="0.01" class="est-price" value="${item.estimated_price || ''}" data-id="${item.id}" placeholder="0.00">
-          <span>€</span>
-          <span title="Tatsächlich bezahlt" style="margin-left:8px; color:var(--accent)">✓</span>
-          <input type="number" step="0.01" class="act-price" value="${item.actual_price || ''}" data-id="${item.id}" placeholder="0.00">
-          <span>€</span>
-        </div>
-      </div>
-      <button class="del" data-id="${item.id}" title="Löschen">×</button>
-    `;
-    list.appendChild(div);
-  });
-  
-  list.querySelectorAll('input[type=checkbox]').forEach(cb => {
-    cb.addEventListener('change', async e => {
-      await sb.from('shopping_items').update({ done: e.target.checked }).eq('id', e.target.dataset.id);
-      e.target.closest('.item').classList.toggle('done', e.target.checked);
-      calculateBudget();
-    });
-  });
-  list.querySelectorAll('.est-price').forEach(inp => {
-    inp.addEventListener('change', async e => {
-      await sb.from('shopping_items').update({ estimated_price: e.target.value === '' ? 0 : parseFloat(e.target.value) }).eq('id', e.target.dataset.id);
-      calculateBudget();
-    });
-  });
-  list.querySelectorAll('.act-price').forEach(inp => {
-    inp.addEventListener('change', async e => {
-      await sb.from('shopping_items').update({ actual_price: e.target.value === '' ? null : parseFloat(e.target.value) }).eq('id', e.target.dataset.id);
-      calculateBudget();
-    });
-  });
-  list.querySelectorAll('.del').forEach(btn => {
-    btn.addEventListener('click', async e => {
-      if (!confirm('Eintrag löschen?')) return;
-      await sb.from('shopping_items').delete().eq('id', e.target.dataset.id);
-      loadShopping();
-    });
-  });
-  
-  // Kategorie-Toggle
-  list.querySelectorAll('.badge').forEach(badge => {
-    badge.addEventListener('click', async e => {
-      const id = e.target.dataset.id;
-      const isCurrentlyT = e.target.classList.contains('badge-t');
-      const newCat = isCurrentlyT ? 'h' : 't';
-      await sb.from('shopping_items').update({ category: newCat }).eq('id', id);
-      loadShopping();
-    });
-  });
-  
-  calculateBudget();
-}
-
-document.getElementById('shop-add').addEventListener('click', async () => {
-  const inp = document.getElementById('shop-input');
-  const inpPrice = document.getElementById('shop-est-price');
-  const cat = document.getElementById('shop-category').value;
-  const text = inp.value.trim();
-  const price = parseFloat(inpPrice.value) || 0;
-  if (!text) return;
-  
-  const { error } = await sb.from('shopping_items').insert({ user_id: currentUser.id, text, estimated_price: price, category: cat });
-  if (error) { alert('Fehler: ' + error.message); return; }
-  inp.value = ''; inpPrice.value = '';
-  loadShopping();
-});
-document.getElementById('shop-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('shop-add').click(); });
-
-document.getElementById('shop-copy').addEventListener('click', async () => {
-  const { data } = await sb.from('shopping_items').select('*').eq('done', false).order('created_at', { ascending: true });
-  if (!data || !data.length) return alert('Liste ist leer.');
-  const text = 'Einkaufsliste:\n' + data.map(i => '- ' + i.text + (i.estimated_price ? ' (~' + i.estimated_price + ' €)' : '')).join('\n');
-  try { await navigator.clipboard.writeText(text); alert('Liste kopiert.'); } catch (e) { alert('Kopieren fehlgeschlagen.'); }
-});
-
-document.getElementById('shop-sms').addEventListener('click', async () => {
-  const { data } = await sb.from('shopping_items').select('*').eq('done', false).order('created_at', { ascending: true });
-  if (!data || !data.length) return alert('Liste ist leer.');
-  const text = 'Einkaufsliste:\n' + data.map(i => '- ' + i.text + (i.estimated_price ? ' (~' + i.estimated_price + ' €)' : '')).join('\n');
-  try { await navigator.clipboard.writeText(text); } catch(e) {}
-  window.location.href = 'sms:?&body=' + encodeURIComponent(text);
-  setTimeout(() => { alert('SMS-App geöffnet. Text in Zwischenablage.'); }, 500);
-});
-
-// ====== Öffentliche Notizen ======
-async function loadPublicNotes() {
-  const list = document.getElementById('pub-list');
-  list.innerHTML = '<div class="empty">Lade …</div>';
-  const { data, error } = await sb.from('public_notes').select('*').order('created_at', { ascending: false });
-  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine Notizen.</div>'; return; }
-  list.innerHTML = '';
-  data.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'item';
-    div.innerHTML = `<div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div><button class="del" data-id="${item.id}">×</button>`;
-    list.appendChild(div);
-  });
-  list.querySelectorAll('.del').forEach(btn => {
-    btn.addEventListener('click', async e => {
-      if (!confirm('Notiz löschen?')) return;
-      await sb.from('public_notes').delete().eq('id', e.target.dataset.id);
-      loadPublicNotes();
-    });
-  });
-}
-document.getElementById('pub-add').addEventListener('click', async () => {
-  const inp = document.getElementById('pub-input'); const text = inp.value.trim();
-  if (!text) return;
-  await sb.from('public_notes').insert({ user_id: currentUser.id, text });
-  inp.value = ''; loadPublicNotes();
-});
-document.getElementById('pub-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pub-add').click(); });
-
-// ====== Ziele (Goals) ======
-async function loadGoals() {
-  const { data } = await sb.from('goals').select('*').order('created_at', { ascending: false });
-  currentGoals = data || [];
-  renderHeaderGoals();
-  renderGoalSlots();
-}
-
-function renderHeaderGoals() {
-  const header = document.getElementById('header-goals');
-  const reached = currentGoals.filter(g => g.status === 'erreicht' && g.approved_at);
-  if (reached.length > 0) {
-    header.innerHTML = reached.slice(0, 5).map(() => '🏆').join('');
-    header.title = reached.length + " Ziele erreicht!";
-  } else {
-    header.innerHTML = '';
-  }
-}
-
-function renderGoalSlots() {
-  const container = document.getElementById('goals-slots');
-  container.innerHTML = '';
-  
-  const active = currentGoals.filter(g => g.status === 'aktiv' || g.status === 'erreicht');
-  const slots = 5;
-  
-  for (let i = 0; i < slots; i++) {
-    const div = document.createElement('div');
-    if (i < active.length) {
-      const goal = active[i];
-      let cls = 'goal-slot ' + goal.status;
-      let badge = goal.status === 'erreicht' ? '🎉 Erreicht' : '⏳ Aktiv';
-      let ratingBadge = globalIsBetreuer ? `<span class="badge rating">${goal.rating || 'einfach'}</span>` : '';
-      let actionBtn = '';
-      
-      if (goal.status === 'aktiv') {
-        actionBtn = `<button class="btn" onclick="markGoalReached('${goal.id}')" style="padding:6px 10px; font-size:12px;">Erreicht!</button>`;
-      } else if (goal.status === 'erreicht') {
-        if (globalIsBetreuer && !goal.approved_at) {
-          actionBtn = `<button class="btn" onclick="approveGoal('${goal.id}')" style="padding:6px 10px; font-size:12px; background:var(--green);">✔️ Bestätigen</button>`;
-        } else if (goal.approved_at) {
-          actionBtn = `<span style="color:var(--green); font-weight:bold;">✔️ Bestätigt</span>`;
-        } else {
-          actionBtn = `<span class="muted">Wartet auf Bestätigung</span>`;
-        }
-      }
-      
-      div.className = cls;
-      div.innerHTML = `
-        <div style="flex:1;">
-          <div style="font-weight:bold; font-size:16px;">${escapeHtml(goal.title)}</div>
-          <div class="muted" style="font-size:12px;">Bis ${new Date(goal.target_date).toLocaleDateString('de-DE')}</div>
-          <div style="margin-top:4px;">${badge} ${ratingBadge}</div>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
-          ${actionBtn}
-        </div>
-      `;
-      container.appendChild(div);
-    } else {
-      // Leerer Slot
-      div.className = 'goal-slot';
-      div.innerHTML = `<div style="width:100%; text-align:center; color:var(--accent); font-weight:bold;">➕ Neues Ziel wählen</div>`;
-      div.addEventListener('click', () => {
-        document.getElementById('goals-new-form').style.display = 'block';
-        document.getElementById('goal-title').focus();
-      });
-      container.appendChild(div);
-      break; // Nur den ersten leeren Slot anzeigen, damit man klicken kann
-    }
-  }
-}
-
-document.getElementById('goal-save').addEventListener('click', async () => {
-  const title = document.getElementById('goal-title').value.trim();
-  const date = document.getElementById('goal-date').value;
-  if (!title || !date) return alert('Bitte Titel und Datum eingeben.');
-  await sb.from('goals').insert({ user_id: currentUser.id, title, target_date: date, status: 'aktiv' });
-  document.getElementById('goal-title').value = '';
-  document.getElementById('goal-date').value = '';
-  document.getElementById('goals-new-form').style.display = 'none';
-  loadGoals();
-});
-
-document.getElementById('goal-cancel').addEventListener('click', () => {
-  document.getElementById('goals-new-form').style.display = 'none';
-});
-
-window.markGoalReached = async function(id) {
-  await sb.from('goals').update({ status: 'erreicht', reached_at: new Date().toISOString() }).eq('id', id);
-  loadGoals();
-}
-
-window.approveGoal = async function(id) {
-  await sb.from('goals').update({ approved_at: new Date().toISOString() }).eq('id', id);
-  loadGoals();
-}
-
-// Modals (Calendar & Goals)
-document.getElementById('open-goals').addEventListener('click', () => document.getElementById('goals-modal').classList.add('show'));
-document.getElementById('goals-close').addEventListener('click', () => document.getElementById('goals-modal').classList.remove('show'));
-
-// ====== Kalender (Calendar) ======
-let currentCalMonth = new Date().getMonth();
-let currentCalYear = new Date().getFullYear();
-
-document.getElementById('open-calendar').addEventListener('click', () => {
-  document.getElementById('calendar-modal').classList.add('show');
-  document.getElementById('cal-day-view').style.display = 'none';
-  renderCalendar();
-});
-document.getElementById('cal-close').addEventListener('click', () => document.getElementById('calendar-modal').classList.remove('show'));
-
-function renderCalendar() {
-  const grid = document.getElementById('cal-grid');
-  grid.innerHTML = '';
-  const monthNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-  document.getElementById('cal-month-title').textContent = monthNames[currentCalMonth] + ' ' + currentCalYear;
-  
-  const firstDay = new Date(currentCalYear, currentCalMonth, 1).getDay();
-  const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
-  
-  const dayNames = ['So','Mo','Di','Mi','Do','Fr','Sa'];
-  dayNames.forEach(d => {
-    const el = document.createElement('div');
-    el.className = 'cal-day-name';
-    el.textContent = d;
-    grid.appendChild(el);
-  });
-  
-  const offset = firstDay === 0 ? 6 : firstDay - 1; // Montag als erster Tag
-  for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
-  
-  for (let d = 1; d <= daysInMonth; d++) {
-    const el = document.createElement('div');
-    el.className = 'cal-day';
-    el.textContent = d;
-    const dateStr = `${currentCalYear}-${String(currentCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    
-    if (dateStr === dateToStr(today)) el.classList.add('today');
-    el.addEventListener('click', () => openCalDay(dateStr, d));
-    grid.appendChild(el);
-  }
-}
-
-function openCalDay(dateStr, dayNum) {
-  selectedCalDate = dateStr;
-  document.getElementById('cal-day-view').style.display = 'block';
-  const monthNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-  document.getElementById('cal-day-title').textContent = `${dayNum}. ${monthNames[currentCalMonth]} ${currentCalYear}`;
-  
-  const list = document.getElementById('cal-events-list');
-  list.innerHTML = '<div class="empty">Lade …</div>';
-  
-  sb.from('calendar_events').select('*').eq('event_date', dateStr).then(({data}) => {
-    list.innerHTML = '';
-    if (!data || data.length === 0) {
-      list.innerHTML = '<div class="empty">Keine Termine an diesem Tag.</div>';
-    } else {
-      data.forEach(ev => {
-        const div = document.createElement('div');
-        div.className = 'item';
-        const timeStr = ev.start_time ? ev.start_time.slice(0,5) : 'Ganztägig';
-        div.innerHTML = `<div class="text"><b>${timeStr}</b> - ${escapeHtml(ev.title)}</div>`;
-        list.appendChild(div);
-      });
-    }
-  });
-  
-  document.getElementById('cal-add-event-btn').style.display = 'block';
-  document.getElementById('cal-event-form').style.display = 'none';
-}
-
-document.getElementById('cal-add-event-btn').addEventListener('click', () => {
-  document.getElementById('cal-event-form').style.display = 'block';
-  document.getElementById('cal-add-event-btn').style.display = 'none';
-});
-
-document.getElementById('cal-cancel-event').addEventListener('click', () => {
-  document.getElementById('cal-event-form').style.display = 'none';
-  document.getElementById('cal-add-event-btn').style.display = 'block';
-});
-
-document.getElementById('cal-save-event').addEventListener('click', async () => {
-  const title = document.getElementById('cal-event-title').value.trim();
-  const time = document.getElementById('cal-event-time').value;
-  const dur = parseInt(document.getElementById('cal-event-duration').value);
-  if (!title) return alert('Bitte einen Titel eingeben.');
-  
-  await sb.from('calendar_events').insert({
-    user_id: currentUser.id, event_date: selectedCalDate,
-    start_time: time || null, duration_minutes: dur, title
-  });
-  
-  document.getElementById('cal-event-title').value = '';
-  document.getElementById('cal-add-event-btn').style.display = 'block';
-  document.getElementById('cal-event-form').style.display = 'none';
-  const dayNum = parseInt(selectedCalDate.split('-')[2]);
-  openCalDay(selectedCalDate, dayNum);
-});
-
-document.getElementById('cal-prev-month').addEventListener('click', () => {
-  currentCalMonth--; if (currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
-  renderCalendar();
-});
-document.getElementById('cal-next-month').addEventListener('click', () => {
-  currentCalMonth++; if (currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
-  renderCalendar();
-});
-
-// ====== i-Button (Passwort für private Notizen) ======
-const iBtn = document.getElementById('i-btn');
-let holdTimer = null;
-
-function startHold(e) {
-  e.preventDefault();
-  if (!currentUser || currentUser.app_metadata?.role !== 'betreuer') return;
-  iBtn.style.background = 'var(--red)';
-  holdTimer = setTimeout(() => {
-    iBtn.style.background = 'var(--accent)';
-    document.getElementById('private-modal').classList.add('show');
-  }, 8000);
-}
-function cancelHold() {
-  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-  iBtn.style.background = 'var(--accent)';
-}
-iBtn.addEventListener('pointerdown', startHold);
-iBtn.addEventListener('pointerup', cancelHold);
-iBtn.addEventListener('pointerleave', cancelHold);
-iBtn.addEventListener('pointercancel', cancelHold);
-
-document.getElementById('private-close').addEventListener('click', () => document.getElementById('private-modal').classList.remove('show'));
-
-document.getElementById('private-unlock').addEventListener('click', async () => {
-  const pw = document.getElementById('private-pw').value;
-  const err = document.getElementById('private-err');
-  err.textContent = '';
-  if (pw !== BETREUER_PASSWORT) { err.textContent = 'Falsches Passwort.'; return; }
-  document.getElementById('private-modal').classList.remove('show');
-  document.getElementById('private-card').style.display = 'block';
-  loadPrivateNotes();
-});
-
-async function loadPrivateNotes() {
-  const list = document.getElementById('priv-list');
-  list.innerHTML = '<div class="empty">Lade …</div>';
-  const { data, error } = await sb.from('private_notes').select('*').order('created_at', { ascending: false });
-  if (error) { list.innerHTML = '<div class="empty">Fehler: ' + error.message + '</div>'; return; }
-  if (!data.length) { list.innerHTML = '<div class="empty">Noch keine privaten Notizen.</div>'; return; }
-  list.innerHTML = '';
-  data.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'item';
-    div.innerHTML = `<div class="text">${escapeHtml(item.text)}<br><span class="muted">${new Date(item.created_at).toLocaleString('de-DE')}</span></div><button class="del" data-id="${item.id}">×</button>`;
-    list.appendChild(div);
-  });
-  list.querySelectorAll('.del').forEach(btn => {
-    btn.addEventListener('click', async e => {
-      if (!confirm('Private Notiz löschen?')) return;
-      await sb.from('private_notes').delete().eq('id', e.target.dataset.id);
-      loadPrivateNotes();
-    });
-  });
-}
-
-document.getElementById('priv-add').addEventListener('click', async () => {
-  const inp = document.getElementById('priv-input'); const text = inp.value.trim();
-  if (!text) return;
-  await sb.from('private_notes').insert({ user_id: currentUser.id, text });
-  inp.value = ''; loadPrivateNotes();
-});
-
-// ====== Report & CSV (Betreuer) ======
-document.getElementById('report-load').addEventListener('click', async () => {
-  const days = parseInt(document.getElementById('report-range').value, 10);
-  const since = new Date(); since.setDate(since.getDate() - days);
-  const content = document.getElementById('report-content');
-  content.innerHTML = '<div class="empty">Lade …</div>';
-
-  const [plan, shop, notes, goals] = await Promise.all([
-    sb.from('daily_plan_items').select('*').gte('created_at', since.toISOString()).order('plan_date', { ascending: true }),
-    sb.from('shopping_items').select('*').gte('created_at', since.toISOString()).order('created_at', { ascending: true }),
-    sb.from('public_notes').select('*').gte('created_at', since.toISOString()).order('created_at', { ascending: true }),
-    sb.from('goals').select('*').gte('created_at', since.toISOString()).order('created_at', { ascending: true })
-  ]);
-
-  currentReportData.plan = plan.data || [];
-  currentReportData.shop = shop.data || [];
-  currentReportData.notes = notes.data || [];
-  currentReportData.goals = goals.data || [];
-
-  let html = '<h3 style="color:var(--accent)">Ziele</h3><ul>';
-  if (!currentReportData.goals.length) html += '<li class="empty">Keine Einträge.</li>';
-  currentReportData.goals.forEach(g => {
-    const status = g.status === 'erreicht' ? '🎉 Erreicht' : (g.status === 'vertieft' ? '✅ Vertieft' : '⏳ Aktiv');
-    html += `<li>${status}: ${escapeHtml(g.title)} (Bis ${new Date(g.target_date).toLocaleDateString('de-DE')}) ${g.approved_at ? '✔️ Bestätigt' : ''}</li>`;
-  });
-  html += '</ul>';
-
-  html += '<h3 style="color:var(--accent)">Tagesplan (Auszug)</h3><ul>';
-  if (!currentReportData.plan.length) html += '<li class="empty">Keine Einträge.</li>';
-  currentReportData.plan.slice(0, 20).forEach(p => {
-    html += `<li>${p.done ? '✓' : '✗'} ${escapeHtml(p.text)} (${p.plan_date})</li>`;
-  });
-  html += '</ul>';
-  
-  content.innerHTML = html;
-});
-
-document.getElementById('report-csv').addEventListener('click', () => {
-  if (!currentReportData.plan.length && !currentReportData.goals.length) return alert('Bitte zuerst einen Report anzeigen.');
-  let csvContent = "Typ;Datum;Text;Status;Zusatzinfo\n";
-  
-  currentReportData.plan.forEach(p => {
-    csvContent += `Tagesplan;${p.plan_date};"${(p.text||'').replace(/"/g, '""')}";${p.done ? 'Erledigt' : 'Offen'};\n`;
-  });
-  currentReportData.goals.forEach(g => {
-    csvContent += `Ziel;${g.target_date};"${(g.title||'').replace(/"/g, '""')}";${g.status};Rating: ${g.rating}\n`;
-  });
-
-  const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `Report_${new Date().toISOString().slice(0,10)}.csv`;
-  link.click();
-});
-
-// ====== Export Funktionen (Kalender) ======
-document.getElementById('cal-export-ics').addEventListener('click', async () => {
-  if (!selectedCalDate) return;
-  const { data } = await sb.from('calendar_events').select('*').eq('event_date', selectedCalDate);
-  if (!data || !data.length) return alert('Keine Termine an diesem Tag.');
-  generateICS(data, `Termine_${selectedCalDate}.ics`);
-});
-
-document.getElementById('cal-export-month-ics').addEventListener('click', async () => {
-  const start = `${currentCalYear}-${String(currentCalMonth+1).padStart(2,'0')}-01`;
-  const end = `${currentCalYear}-${String(currentCalMonth+1).padStart(2,'0')}-31`;
-  const { data } = await sb.from('calendar_events').select('*').gte('event_date', start).lte('event_date', end);
-  if (!data || !data.length) return alert('Keine Termine in diesem Monat.');
-  generateICS(data, `Termine_Monat_${currentCalMonth+1}.ics`);
-});
-
-function generateICS(events, filename) {
-  let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Jannick Planung//DE\n";
-  events.forEach(ev => {
-    ics += "BEGIN:VEVENT\n";
-    ics += `SUMMARY:${ev.title}\n`;
-    if (ev.start_time) {
-      const [h, m] = ev.start_time.split(':');
-      const dateStr = ev.event_date.replace(/-/g, '');
-      const dtStart = `${dateStr}T${h}${m}00`;
-      
-      let endH = parseInt(h) + Math.floor(ev.duration_minutes / 60);
-      let endM = parseInt(m) + (ev.duration_minutes % 60);
-      if (endM >= 60) { endH++; endM -= 60; }
-      const dtEnd = `${dateStr}T${String(endH).padStart(2,'0')}${String(endM).padStart(2,'0')}00`;
-      
-      ics += `DTSTART:${dtStart}\nDTEND:${dtEnd}\n`;
-    } else {
-      ics += `DTSTART;VALUE=DATE:${ev.event_date.replace(/-/g, '')}\n`;
-    }
-    ics += "END:VEVENT\n";
-  });
-  ics += "END:VCALENDAR";
-  
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8;' });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = filename;
-  link.click();
-}
-
-document.getElementById('cal-export-text').addEventListener('click', async () => {
-  if (!selectedCalDate) return;
-  const { data } = await sb.from('calendar_events').select('*').eq('event_date', selectedCalDate);
-  if (!data || !data.length) return alert('Keine Termine an diesem Tag.');
-  
-  let text = `Termine am ${new Date(selectedCalDate).toLocaleDateString('de-DE')}:\n\n`;
-  data.forEach(ev => {
-    const timeStr = ev.start_time ? ev.start_time.slice(0,5) + ' Uhr' : 'Ganztägig';
-    text += `🗓️ ${timeStr} - ${ev.title}\n`;
-  });
-  
-  try { await navigator.clipboard.writeText(text); alert('Termine kopiert.'); } catch (e) { alert('Kopieren fehlgeschlagen.'); }
-});
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-}
-</script>
+<!-- Skripte: Reihenfolge ist wichtig! -->
+<script src="js/config.js" defer></script>
+<script src="js/supabase.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/budget.js" defer></script>
+<script src="js/plan.js" defer></script>
+<script src="js/shopping.js" defer></script>
+<script src="js/notes.js" defer></script>
+<script src="js/goals.js" defer></script>
+<script src="js/calendar.js" defer></script>
+<script src="js/report.js" defer></script>
+<script src="js/app.js" defer></script>
 </body>
 </html>
