@@ -53,8 +53,7 @@
     </div>
     <div class="header-right">
       <div class="goal-icons" id="header-goals"></div>
-      <button class="icon-btn" id="open-calendar" title="Kalender">📅</button>
-      <button class="icon-btn" id="open-goals" title="Ziele">🎯</button>
+      <button class="icon-btn" id="view-toggle" title="Ansicht">🔄</button>
       <div class="analog-clock">
         <div class="clock-face">
           <div class="clock-tick tick-12"></div>
@@ -71,116 +70,128 @@
   </header>
 
   <main>
-    <div class="card" id="budget-card">
-      <h2>💰 Mein Geld (aktueller Monat)</h2>
-      <div class="budget-grid">
-        <div class="budget-box">
-          <h3>Haushaltsgeld</h3>
-          <div class="budget-inputs">
-            <span>Start:</span> <input type="number" id="b-h-start" step="0.01" value="0"> €
-            <span>Rest:</span> <input type="number" id="b-h-actual" step="0.01" placeholder="auto"> €
+    <div class="acc-controls">
+      <button class="btn secondary" id="acc-open-all">Alle öffnen</button>
+      <button class="btn secondary" id="acc-close-all">Alle schließen</button>
+    </div>
+
+    <div class="accordion-grid">
+      <!-- Budget -->
+      <details class="card accordion" id="budget-card">
+        <summary>💰 Mein Geld (aktueller Monat)</summary>
+        <div class="acc-inner">
+          <div class="budget-grid">
+            <div class="budget-box">
+              <h3>Haushaltsgeld</h3>
+              <div class="budget-inputs">
+                <span>Start:</span> <input type="number" id="b-h-start" step="0.01" value="0"> €
+                <span>Rest:</span> <input type="number" id="b-h-actual" step="0.01" placeholder="auto"> €
+              </div>
+              <div class="progress-container"><div class="progress-bar" id="bar-h"></div></div>
+              <div class="budget-text" id="text-h"></div>
+            </div>
+            <div class="budget-box">
+              <h3>Taschengeld</h3>
+              <div class="budget-inputs">
+                <span>Start:</span> <input type="number" id="b-t-start" step="0.01" value="0"> €
+                <span>Rest:</span> <input type="number" id="b-t-actual" step="0.01" placeholder="auto"> €
+              </div>
+              <div class="progress-container"><div class="progress-bar" id="bar-t"></div></div>
+              <div class="budget-text" id="text-t"></div>
+            </div>
           </div>
-          <div class="progress-container"><div class="progress-bar" id="bar-h"></div></div>
-          <div class="budget-text" id="text-h"></div>
-        </div>
-        <div class="budget-box">
-          <h3>Taschengeld</h3>
-          <div class="budget-inputs">
-            <span>Start:</span> <input type="number" id="b-t-start" step="0.01" value="0"> €
-            <span>Rest:</span> <input type="number" id="b-t-actual" step="0.01" placeholder="auto"> €
+          <div class="transfer-row">
+            <span>Geld umbuchen:</span>
+            <select id="transfer-from">
+              <option value="t">Vom Taschengeld</option>
+              <option value="h">Vom Haushaltsgeld</option>
+            </select>
+            <input type="number" id="transfer-amount" placeholder="Betrag" step="0.01" style="width:80px; padding:6px; border:1px solid var(--line); border-radius:6px;">
+            <button class="btn secondary" id="transfer-btn" style="padding:6px 12px; font-size:14px;">Umbuchen</button>
           </div>
-          <div class="progress-container"><div class="progress-bar" id="bar-t"></div></div>
-          <div class="budget-text" id="text-t"></div>
         </div>
-      </div>
-      <div class="transfer-row">
-        <span>Geld umbuchen:</span>
-        <select id="transfer-from">
-          <option value="t">Vom Taschengeld</option>
-          <option value="h">Vom Haushaltsgeld</option>
-        </select>
-        <input type="number" id="transfer-amount" placeholder="Betrag" step="0.01" style="width:80px; padding:6px; border:1px solid var(--line); border-radius:6px;">
-        <button class="btn secondary" id="transfer-btn" style="padding:6px 12px; font-size:14px;">Umbuchen</button>
-      </div>
-    </div>
+      </details>
 
-    <div class="card" id="plan-card">
-      <h2>📅 Tagesplan</h2>
-      <div class="day-header">
-        <button class="day-nav-btn" id="prev-day">◀ <span id="prev-date"></span></button>
-        <div class="day-center">
-          <div class="day-title">
-            <span class="day-dot" id="day-dot"></span>
-            <span id="day-name"></span>
+      <!-- Tagesplan (offen) -->
+      <details class="card accordion" id="plan-card" open>
+        <summary>📅 Tagesplan</summary>
+        <div class="acc-inner">
+          <div class="day-header">
+            <button class="day-nav-btn" id="prev-day">◀ <span id="prev-date"></span></button>
+            <div class="day-center">
+              <div class="day-title">
+                <span class="day-dot" id="day-dot"></span>
+                <span id="day-name"></span>
+              </div>
+              <button class="today-btn" id="today-btn" style="display:none">Zurück zu Heute</button>
+            </div>
+            <button class="day-nav-btn" id="next-day"><span id="next-date"></span> ▶</button>
           </div>
-          <button class="today-btn" id="today-btn" style="display:none">Zurück zu Heute</button>
+          <div class="time-hint" id="time-hint"></div>
+          <div id="plan-list"></div>
+          <div class="add-row">
+            <input type="text" id="plan-input" placeholder="Neuer Punkt …">
+            <button class="btn" id="plan-add">Hinzufügen</button>
+          </div>
         </div>
-        <button class="day-nav-btn" id="next-day"><span id="next-date"></span> ▶</button>
-      </div>
-      <div class="time-hint" id="time-hint"></div>
-      <div id="plan-list"></div>
-      <div class="add-row">
-        <input type="text" id="plan-input" placeholder="Neuer Punkt …">
-        <button class="btn" id="plan-add">Hinzufügen</button>
-      </div>
-    </div>
+      </details>
 
-    <div class="card">
-      <h2>🛒 Einkaufsliste</h2>
-      <div id="shop-list"></div>
-      <div class="add-row" style="align-items:flex-start;">
-        <input type="text" id="shop-input" list="shop-suggestions" placeholder="Was brauchst du?" style="flex:2;">
-        <datalist id="shop-suggestions"></datalist>
-        <input type="number" id="shop-est-price" placeholder="~ €" step="0.01" style="flex:1;">
-        <select id="shop-category" style="flex:1;">
-          <option value="h">🏠 Haushalt</option>
-          <option value="t">🎉 Taschengeld</option>
-        </select>
-        <button class="btn" id="shop-add">Hinzufügen</button>
-      </div>
-      <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn secondary" id="shop-copy">Liste kopieren</button>
-        <button class="btn secondary" id="shop-sms">Per SMS senden</button>
-      </div>
-    </div>
+      <!-- Einkauf -->
+      <details class="card accordion" id="shopping-card">
+        <summary>🛒 Einkauf</summary>
+        <div class="acc-inner">
+          <button class="btn" id="open-shopping">Einkauf öffnen</button>
+        </div>
+      </details>
 
-    <div class="card">
-      <h2>📝 Öffentliche Notizen</h2>
-      <div id="pub-list"></div>
-      <div class="add-row">
-        <input type="text" id="pub-input" placeholder="Neue Notiz …">
-        <button class="btn" id="pub-add">Hinzufügen</button>
-      </div>
-    </div>
+      <!-- Öffentliche Notizen -->
+      <details class="card accordion" id="public-notes-card">
+        <summary>📝 Öffentliche Notizen</summary>
+        <div class="acc-inner">
+          <div id="pub-list"></div>
+          <div class="add-row">
+            <input type="text" id="pub-input" placeholder="Neue Notiz …">
+            <button class="btn" id="pub-add">Hinzufügen</button>
+          </div>
+        </div>
+      </details>
 
-    <div class="card" id="report-card" style="display:none">
-      <h2>📊 Report / Übersicht (Betreuer)</h2>
-      <div class="add-row" style="margin-bottom:16px;">
-        <select id="report-range" style="flex:1;">
-          <option value="7">Letzte 7 Tage</option>
-          <option value="30">Letzter Monat (30 Tage)</option>
-          <option value="90">Letzte 3 Monate</option>
-          <option value="365">Letztes Jahr</option>
-        </select>
-        <button class="btn" id="report-load">Anzeigen</button>
-        <button class="btn secondary" id="report-copy">Text kopieren</button>
-        <button class="btn secondary" id="report-csv">CSV Export</button>
-      </div>
-      <div id="report-content"><div class="empty">Zeitraum wählen und „Anzeigen" klicken.</div></div>
-    </div>
+      <!-- Report (nur Betreuer) -->
+      <details class="card accordion" id="report-card" style="display:none">
+        <summary>📊 Report / Übersicht (Betreuer)</summary>
+        <div class="acc-inner">
+          <div class="add-row" style="margin-bottom:16px;">
+            <select id="report-range" style="flex:1;">
+              <option value="7">Letzte 7 Tage</option>
+              <option value="30">Letzter Monat (30 Tage)</option>
+              <option value="90">Letzte 3 Monate</option>
+              <option value="365">Letztes Jahr</option>
+            </select>
+            <button class="btn" id="report-load">Anzeigen</button>
+            <button class="btn secondary" id="report-copy">Text kopieren</button>
+            <button class="btn secondary" id="report-csv">CSV Export</button>
+          </div>
+          <div id="report-content"><div class="empty">Zeitraum wählen und „Anzeigen" klicken.</div></div>
+        </div>
+      </details>
 
-    <div class="card" id="private-card" style="display:none">
-      <h2>🔒 Private Notizen (Betreuer)</h2>
-      <div id="priv-list"></div>
-      <div class="add-row">
-        <input type="text" id="priv-input" placeholder="Neue private Notiz …">
-        <button class="btn" id="priv-add">Hinzufügen</button>
-      </div>
+      <!-- Private Notizen (nur Betreuer) -->
+      <details class="card accordion" id="private-card" style="display:none">
+        <summary>🔒 Private Notizen (Betreuer)</summary>
+        <div class="acc-inner">
+          <div id="priv-list"></div>
+          <div class="add-row">
+            <input type="text" id="priv-input" placeholder="Neue private Notiz …">
+            <button class="btn" id="priv-add">Hinzufügen</button>
+          </div>
+        </div>
+      </details>
     </div>
   </main>
 
   <button id="i-btn" style="position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; border:none; font-size:22px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.2); user-select:none; -webkit-user-select:none; touch-action:none; display:none;">i</button>
 
+  <!-- Modal: Private Notizen -->
   <div id="private-modal" class="modal">
     <div class="box">
       <h2>Private Notizen</h2>
@@ -192,6 +203,7 @@
     </div>
   </div>
 
+  <!-- Modal: Kalender -->
   <div id="calendar-modal" class="modal">
     <div class="box" style="max-width:600px;">
       <div class="cal-header">
@@ -233,6 +245,7 @@
     </div>
   </div>
 
+  <!-- Modal: Ziele -->
   <div id="goals-modal" class="modal">
     <div class="box" style="max-width:600px;">
       <h2 style="margin-top:0; color:var(--accent); display:flex; justify-content:space-between; align-items:center;">
@@ -250,6 +263,7 @@
     </div>
   </div>
 
+  <!-- Modal: Ziele kombinieren -->
   <div id="combine-modal" class="modal">
     <div class="box">
       <h2>Ziele kombinieren</h2>
@@ -258,6 +272,64 @@
       <input type="text" id="combine-title" placeholder="Neuer Name für das kombinierte Ziel">
       <button class="btn" id="combine-save" style="width:100%;">Zusammenfassen</button>
       <button class="btn secondary" id="combine-close" style="width:100%; margin-top:8px;">Abbrechen</button>
+    </div>
+  </div>
+
+  <!-- Modal: Einkauf -->
+  <div id="shopping-modal" class="modal">
+    <div class="box" style="max-width:800px;">
+      <h2 style="margin-top:0; color:var(--accent); display:flex; justify-content:space-between; align-items:center;">
+        🛒 Einkauf
+        <button class="btn secondary" id="shopping-close" style="padding:4px 8px; font-size:14px;">Schließen</button>
+      </h2>
+
+      <div id="shopping-current">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <input type="date" id="trip-date" style="flex:1;">
+          <input type="text" id="trip-shops" placeholder="Geschäfte (z. B. Rewe, Lidl)" style="flex:2;">
+          <button class="btn" id="trip-save">Einkauf starten</button>
+        </div>
+
+        <div id="trip-items"></div>
+
+        <div class="add-row" style="align-items:flex-start;">
+          <input type="text" id="trip-item-name" placeholder="Artikel" style="flex:2;">
+          <input type="number" id="trip-item-qty" placeholder="Menge" step="1" value="1" style="flex:1;">
+          <input type="number" id="trip-item-pack" placeholder="Packung" step="0.01" style="flex:1;">
+          <select id="trip-item-unit" style="flex:1;">
+            <option value="l">l</option>
+            <option value="ml">ml</option>
+            <option value="g">g</option>
+            <option value="kg">kg</option>
+            <option value="stk">Stück</option>
+          </select>
+          <input type="number" id="trip-item-price" placeholder="Preis €" step="0.01" style="flex:1;">
+          <select id="trip-item-source" style="flex:1;">
+            <option value="geschaetzt">geschätzt</option>
+            <option value="berechnet">berechnet</option>
+            <option value="regalschild">Grundpreis-Schild</option>
+          </select>
+          <input type="text" id="trip-item-shop" placeholder="Geschäft" style="flex:1;">
+          <button class="btn" id="trip-item-add">Hinzufügen</button>
+        </div>
+
+        <div id="trip-item-base" class="muted" style="margin-top:8px;"></div>
+
+        <div id="trip-item-reason" style="display:none; margin-top:12px;">
+          <label style="font-size:14px; font-weight:bold;">Begründung (bei teurerem Grundpreis):</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <button class="btn secondary reason-btn" data-text="keine andere Packung da">keine andere Packung da</button>
+            <button class="btn secondary reason-btn" data-text="Aktion war vorbei">Aktion war vorbei</button>
+            <button class="btn secondary reason-btn" data-text="Preis ist gestiegen">Preis ist gestiegen</button>
+          </div>
+          <input type="text" id="trip-item-reason-input" placeholder="Begründung" style="width:100%;">
+        </div>
+      </div>
+
+      <div id="shopping-history" style="margin-top:16px;">
+        <h3 style="color:var(--accent);">Abgeschlossene Einkäufe</h3>
+        <div id="shopping-history-list"></div>
+      </div>
     </div>
   </div>
 </div>
