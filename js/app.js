@@ -12,9 +12,9 @@ function startApp() {
   loadBudget();
   if (typeof updateDayHeader === 'function') updateDayHeader();
   if (typeof loadPlan === 'function') loadPlan();
-  if (typeof loadShopping === 'function') loadShopping();
   if (typeof loadPublicNotes === 'function') loadPublicNotes();
   if (typeof loadGoals === 'function') loadGoals();
+  if (typeof loadShoppingTrips === 'function') loadShoppingTrips();
 }
 document.addEventListener('DOMContentLoaded', async () => {
   const s = await getSession();
